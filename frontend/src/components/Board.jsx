@@ -14,6 +14,8 @@ import Column from './Column.jsx';
 import Avatar from './Avatar.jsx';
 import AvatarMenu from './AvatarMenu.jsx';
 import Icon from './Icon.jsx';
+import Logo from './Logo.jsx';
+import ThemeToggle from './ThemeToggle.jsx';
 import Toasts from './Toasts.jsx';
 import BoardPanel from './BoardPanel.jsx';
 import { useBoard } from '../context/BoardContext.jsx';
@@ -24,27 +26,29 @@ function PresenceBar({ presence, people, selfId }) {
   return (
     <div className="presence" title={presence.map((p) => p.username).join(', ')}>
       <span className={`presence__dot ${others.length === 0 ? 'presence__dot--alone' : ''}`} />
-      {presence.slice(0, 5).map((p) => {
-        const profile = people[p.userId];
-        return (
-          <Avatar
-            key={p.userId}
-            userId={p.userId}
-            username={profile?.username || p.username}
-            displayName={profile?.displayName || p.displayName}
-            avatar={profile?.avatar || p.avatar}
-            avatarColor={profile?.avatarColor || p.avatarColor}
-            size={26}
-            title={p.userId === selfId ? 'You' : profile?.displayName || profile?.username || p.displayName || p.username}
-          />
-        );
-      })}
+      <span className="presence__avatars">
+        {presence.slice(0, 5).map((p) => {
+          const profile = people[p.userId];
+          return (
+            <Avatar
+              key={p.userId}
+              userId={p.userId}
+              username={profile?.username || p.username}
+              displayName={profile?.displayName || p.displayName}
+              avatar={profile?.avatar || p.avatar}
+              avatarColor={profile?.avatarColor || p.avatarColor}
+              size={25}
+              title={p.userId === selfId ? 'You' : profile?.displayName || profile?.username || p.displayName || p.username}
+            />
+          );
+        })}
+      </span>
       <span className="presence__label">{others.length === 0 ? 'only you' : `${others.length + 1} here`}</span>
     </div>
   );
 }
 
-export default function Board({ selfId }) {
+export default function Board({ selfId, onExit }) {
   const {
     board,
     cards,
@@ -61,6 +65,7 @@ export default function Board({ selfId }) {
     renameList,
     deleteList,
     moveList,
+    updateBoardMeta,
     exportBoard
   } = useBoard();
 
@@ -69,7 +74,16 @@ export default function Board({ selfId }) {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedLabel, setSelectedLabel] = useState('');
   const [dueFilter, setDueFilter] = useState('');
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [activeLane, setActiveLane] = useState(0);
+  const [renamingBoard, setRenamingBoard] = useState(false);
+  const [boardTitle, setBoardTitle] = useState(board?.title || '');
   const searchInputRef = useRef(null);
+  const boardRef = useRef(null);
+
+  useEffect(() => {
+    setBoardTitle(board?.title || '');
+  }, [board?.title]);
 
   // Global '/' shortcut to focus search input
   useEffect(() => {
@@ -81,6 +95,44 @@ export default function Board({ selfId }) {
     };
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
+
+  // Keep the mobile lane dock in sync with whichever column is nearest the left
+  // edge. The board is the only horizontal scroller, so one listener is enough.
+  useEffect(() => {
+    const node = boardRef.current;
+    if (!node) return undefined;
+    const onScroll = () => {
+      const columns = [...node.querySelectorAll('.column')];
+      if (columns.length === 0) return;
+      const left = node.getBoundingClientRect().left + 24;
+      let nearest = 0;
+      let best = Infinity;
+      columns.forEach((col, index) => {
+        const distance = Math.abs(col.getBoundingClientRect().left - left);
+        if (distance < best) {
+          best = distance;
+          nearest = index;
+        }
+      });
+      setActiveLane(nearest);
+    };
+    node.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+    return () => node.removeEventListener('scroll', onScroll);
+  }, [board?.lists?.length]);
+
+  const jumpToLane = useCallback((index) => {
+    const node = boardRef.current;
+    const columns = node ? [...node.querySelectorAll('.column')] : [];
+    const column = columns[index];
+    if (!node || !column) return;
+    // Measure the gap between the column and the scroller, not offsetLeft:
+    // offsetLeft is relative to the nearest positioned ancestor, not the board.
+    const target =
+      node.scrollLeft + column.getBoundingClientRect().left - node.getBoundingClientRect().left - 16;
+    node.scrollTo({ left: Math.max(0, target), behavior: 'smooth' });
+    setActiveLane(index);
   }, []);
 
   const allLabels = useMemo(() => {
@@ -193,12 +245,79 @@ export default function Board({ selfId }) {
     moveCard(placement.cardId, placement.listId, placement.index);
   };
 
+  /** A touch- and keyboard-friendly alternative to dragging between lanes. */
+  const moveCardToList = useCallback(
+    (cardId, listId) => {
+      const siblings = cardsByList(listId).filter((c) => c.id !== cardId);
+      moveCard(cardId, listId, siblings.length);
+    },
+    [cardsByList, moveCard]
+  );
+
+  const saveBoardTitle = () => {
+    const value = boardTitle.trim();
+    setRenamingBoard(false);
+    if (!value || value === board?.title) {
+      setBoardTitle(board?.title || '');
+      return;
+    }
+    updateBoardMeta({ title: value });
+  };
+
+  const back = () => {
+    if (onExit) onExit();
+    else window.location.hash = '';
+  };
+
   return (
     <div className="board-shell">
       <header className="topbar">
         <div className="topbar__left">
-          <h1 className="topbar__title">{board?.title}</h1>
-          {board?.description && <p className="topbar__sub">{board.description}</p>}
+          <button type="button" className="iconbtn topbar__back" onClick={back} aria-label="Back to boards" title="Back to boards">
+            <Icon name="back" size={17} />
+          </button>
+          <span className="topbar__mark" aria-hidden="true">
+            <Logo size={24} showWord={false} />
+          </span>
+          <div className="topbar__titles">
+            {renamingBoard ? (
+              <input
+                className="topbar__title-input"
+                value={boardTitle}
+                autoFocus
+                maxLength={80}
+                onChange={(e) => setBoardTitle(e.target.value)}
+                onBlur={saveBoardTitle}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') saveBoardTitle();
+                  if (e.key === 'Escape') {
+                    setBoardTitle(board?.title || '');
+                    setRenamingBoard(false);
+                  }
+                }}
+              />
+            ) : (
+              <h1 className="topbar__title">
+                <button
+                  type="button"
+                  className="topbar__title-button"
+                  onClick={() => canEdit && setRenamingBoard(true)}
+                  title={canEdit ? 'Rename board' : board?.title}
+                  disabled={!canEdit}
+                >
+                  {board?.title}
+                  {canEdit && <Icon name="pencil" size={12} className="topbar__title-pencil" />}
+                </button>
+              </h1>
+            )}
+            {board?.description ? (
+              <p className="topbar__sub">{board.description}</p>
+            ) : (
+              <p className="topbar__sub topbar__sub--meta">
+                {board?.lists?.length || 0} lists · {cards.length} cards
+              </p>
+            )}
+          </div>
         </div>
         <div className="topbar__right">
           {!connection.connected && (
@@ -207,33 +326,40 @@ export default function Board({ selfId }) {
             </span>
           )}
           <PresenceBar presence={presence} people={people} selfId={selfId} />
-          <button type="button" className="ghostbtn" data-testid="open-activity" onClick={() => setPanel({ kind: 'activity' })}>
-            <Icon name="history" size={14} /> Activity
-          </button>
-          <button type="button" className="ghostbtn" data-testid="open-people" onClick={() => setPanel({ kind: 'people' })}>
-            <Icon name="users" size={14} /> People
-          </button>
-          <button
-            type="button"
-            className="ghostbtn"
-            data-testid="export-board"
-            onClick={exportBoard}
-            title="Export board as JSON"
-          >
-            <Icon name="download" size={14} /> Export
-          </button>
+          <div className="topbar__actions">
+            <button type="button" className="ghostbtn topbar__action" data-testid="open-activity" onClick={() => setPanel({ kind: 'activity' })} aria-label="Activity">
+              <Icon name="history" size={15} />
+              <span className="btn-label">Activity</span>
+            </button>
+            <button type="button" className="ghostbtn topbar__action" data-testid="open-people" onClick={() => setPanel({ kind: 'people' })} aria-label="People">
+              <Icon name="users" size={15} />
+              <span className="btn-label">People</span>
+            </button>
+            <button
+              type="button"
+              className="ghostbtn topbar__action topbar__action--export"
+              data-testid="export-board"
+              onClick={exportBoard}
+              title="Export board as JSON"
+              aria-label="Export board as JSON"
+            >
+              <Icon name="download" size={15} />
+              <span className="btn-label">Export</span>
+            </button>
+          </div>
+          <ThemeToggle />
           <AvatarMenu />
         </div>
       </header>
 
-      <div className="filterbar">
+      <div className={`filterbar ${filtersOpen ? 'filterbar--open' : ''}`}>
         <div className="filterbar__search">
-          <Icon name="search" size={13} className="filterbar__search-icon" />
+          <Icon name="search" size={14} className="filterbar__search-icon" />
           <input
             ref={searchInputRef}
             type="search"
             className="filterbar__input"
-            placeholder="Search cards… (Press /)"
+            placeholder="Search cards…"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             onKeyDown={(e) => {
@@ -243,6 +369,7 @@ export default function Board({ selfId }) {
               }
             }}
           />
+          <kbd className="filterbar__kbd">/</kbd>
           {searchQuery && (
             <button
               type="button"
@@ -255,10 +382,21 @@ export default function Board({ selfId }) {
           )}
         </div>
 
+        <button
+          type="button"
+          className={`filterbar__toggle ${filtersOpen || isFiltered ? 'filterbar__toggle--on' : ''}`}
+          onClick={() => setFiltersOpen((v) => !v)}
+          aria-expanded={filtersOpen}
+        >
+          <Icon name="filter" size={13} />
+          Filters
+          {isFiltered && <span className="filterbar__badge">!</span>}
+        </button>
+
         <div className="filterbar__filters">
           {allLabels.length > 0 && (
             <div className="filterbar__group">
-              <span className="filterbar__label">Labels:</span>
+              <span className="filterbar__label">Labels</span>
               {allLabels.map((lbl) => (
                 <button
                   key={lbl}
@@ -273,7 +411,7 @@ export default function Board({ selfId }) {
           )}
 
           <div className="filterbar__group">
-            <span className="filterbar__label">Due:</span>
+            <span className="filterbar__label">Due</span>
             <button
               type="button"
               className={`filterchip ${dueFilter === 'soon' ? 'filterchip--active' : ''}`}
@@ -319,7 +457,7 @@ export default function Board({ selfId }) {
         onDragCancel={() => setDragging(null)}
         onDragEnd={handleDragEnd}
       >
-        <div className="board">
+        <div className="board" ref={boardRef}>
           <SortableContext
             items={board?.lists?.map((l) => l.id) || []}
             strategy={horizontalListSortingStrategy}
@@ -329,6 +467,7 @@ export default function Board({ selfId }) {
                 key={list.id}
                 list={list}
                 index={index}
+                lists={board.lists}
                 cards={cardsByListFiltered(list.id)}
                 people={people}
                 canEdit={canEdit}
@@ -336,13 +475,17 @@ export default function Board({ selfId }) {
                 onCreateCard={createCard}
                 onRename={renameList}
                 onDelete={deleteList}
+                onMoveCard={moveCardToList}
               />
             ))}
           </SortableContext>
 
           {canEdit && (
             <button type="button" className="addlist" onClick={() => createList('New list')}>
-              <Icon name="plus" size={15} /> Add list
+              <span className="addlist__plus">
+                <Icon name="plus" size={15} />
+              </span>
+              <span>Add list</span>
             </button>
           )}
         </div>
@@ -361,6 +504,26 @@ export default function Board({ selfId }) {
           ) : null}
         </DragOverlay>
       </DndContext>
+
+      {board?.lists?.length > 0 && (
+        <nav className="lanedock" aria-label="Jump to list">
+          <div className="lanedock__scroll">
+            {board.lists.map((list, index) => (
+              <button
+                key={list.id}
+                type="button"
+                className={`lanedock__item ${activeLane === index ? 'is-active' : ''}`}
+                data-tone={index % 5}
+                aria-current={activeLane === index ? 'true' : undefined}
+                onClick={() => jumpToLane(index)}
+              >
+                <span className="lanedock__dot" />
+                {list.title}
+              </button>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {panel && <BoardPanel panel={panel} onClose={() => setPanel(null)} selfId={selfId} />}
 

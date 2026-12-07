@@ -39,17 +39,32 @@ function resizeImage(file, max = 128) {
   });
 }
 
-function Section({ title, hint, children }) {
+function Section({ id, icon, title, hint, children }) {
   return (
-    <section className="settings__section">
+    <section className="settings__section" id={id}>
       <div className="settings__sectionhead">
-        <h2>{title}</h2>
-        {hint && <p className="muted">{hint}</p>}
+        {icon && (
+          <span className="settings__sectionicon" aria-hidden="true">
+            <Icon name={icon} size={15} />
+          </span>
+        )}
+        <div>
+          <h2>{title}</h2>
+          {hint && <p className="muted">{hint}</p>}
+        </div>
       </div>
       <div className="settings__card">{children}</div>
     </section>
   );
 }
+
+const SECTIONS = [
+  { id: 'profile', label: 'Profile' },
+  { id: 'appearance', label: 'Appearance' },
+  { id: 'password', label: 'Password' },
+  { id: 'connections', label: 'Connections' },
+  { id: 'danger', label: 'Delete account' }
+];
 
 export default function Settings({ onExit }) {
   const { user, updateUser, logout } = useAuth();
@@ -246,13 +261,27 @@ export default function Settings({ onExit }) {
         <p className="muted">Signed in as @{user?.username}</p>
       </header>
 
-      {notice && (
-        <p key={notice.id} className={`settings__notice settings__notice--${notice.tone}`} role="status">
-          {notice.message}
-        </p>
-      )}
+      <div className="settings__layout">
+        <nav className="settings__nav" aria-label="Settings sections">
+          {SECTIONS.map((s) => (
+            <a key={s.id} href={`#${s.id}`} onClick={(e) => {
+              e.preventDefault();
+              const el = document.getElementById(s.id);
+              if (el) window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY - 24, behavior: 'smooth' });
+            }}>
+              {s.label}
+            </a>
+          ))}
+        </nav>
 
-      <Section title="Profile" hint="How you appear on boards and in activity.">
+        <div className="settings__content">
+          {notice && (
+            <p key={notice.id} className={`settings__notice settings__notice--${notice.tone}`} role="status">
+              {notice.message}
+            </p>
+          )}
+
+      <Section id="profile" icon="user" title="Profile" hint="How you appear on boards and in activity.">
         <div className="settings__avatar">
           <Avatar
             userId={user?.id}
@@ -345,7 +374,7 @@ export default function Settings({ onExit }) {
         </form>
       </Section>
 
-      <Section title="Appearance" hint="Applies to this device immediately.">
+      <Section id="appearance" icon="sun" title="Appearance" hint="Applies to this device immediately.">
         <div className="segmented" role="group" aria-label="Theme">
           {THEMES.map((preference) => (
             <button
@@ -362,6 +391,8 @@ export default function Settings({ onExit }) {
       </Section>
 
       <Section
+        id="password"
+        icon="link"
         title="Password"
         hint={hasPassword ? 'Used to sign in with your username.' : 'Set a password so you are not dependent on a provider.'}
       >
@@ -401,7 +432,7 @@ export default function Settings({ onExit }) {
         </form>
       </Section>
 
-      <Section title="Connected accounts" hint="Sign in with a provider, or remove one.">
+      <Section id="connections" icon="link" title="Connected accounts" hint="Sign in with a provider, or remove one.">
         <ul className="settings__connections">
           {connections.map((row) => (
             <li key={row.id} className="settings__connection">
@@ -425,7 +456,7 @@ export default function Settings({ onExit }) {
         </ul>
       </Section>
 
-      <Section title="Delete account" hint="This cannot be undone.">
+      <Section id="danger" icon="trash" title="Delete account" hint="This cannot be undone.">
         <p className="settings__dangertext">
           Deleting your account permanently removes the boards you own together with their cards, comments and
           activity. On boards you are only a member of, your membership is removed and any cards assigned to you are
@@ -465,6 +496,8 @@ export default function Settings({ onExit }) {
           </div>
         </form>
       </Section>
+        </div>
+      </div>
     </div>
   );
 }

@@ -52,8 +52,10 @@ function parseChecklist(text) {
 }
 
 function CardDetail({ cardId, onClose, selfId }) {
-  const { cards, board, boardId, people, canEdit, commentsFor, updateCard, deleteCard, toast, focusCard, blurCard } = useBoard();
+  const { cards, board, boardId, people, canEdit, commentsFor, updateCard, deleteCard, moveCard, cardsByList, toast, focusCard, blurCard } = useBoard();
   const card = cards.find((c) => c.id === cardId);
+  const lane = board?.lists?.find((l) => l.id === card?.listId);
+  const laneIndex = board?.lists?.findIndex((l) => l.id === card?.listId) ?? 0;
 
   const [title, setTitle] = useState(card?.title || '');
   const [description, setDescription] = useState(card?.description || '');
@@ -131,9 +133,21 @@ function CardDetail({ cardId, onClose, selfId }) {
 
   return (
     <div ref={dialogRef} className="sheet" role="dialog" aria-modal="true" aria-label={card.title}>
+      <span className="sheet__handle" aria-hidden="true" />
       <header className="sheet__head">
+        <div className="sheet__headtop">
+          <span className="sheet__crumb">
+            <span className="sheet__lanedot" data-tone={laneIndex % 5} />
+            {lane?.title || 'Card'}
+            {!canEdit && <span className="chip">view only</span>}
+          </span>
+          <button type="button" className="iconbtn sheet__close" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
         <input
           className="sheet__title"
+          data-autofocus
           value={title}
           disabled={!canEdit}
           maxLength={140}
@@ -141,9 +155,6 @@ function CardDetail({ cardId, onClose, selfId }) {
           onBlur={save}
           onKeyDown={(e) => e.key === 'Enter' && e.currentTarget.blur()}
         />
-        <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
-          <Icon name="close" size={16} />
-        </button>
       </header>
 
       <div className="sheet__body">
@@ -252,6 +263,28 @@ function CardDetail({ cardId, onClose, selfId }) {
               />
             ) : (
               (card.dueDate ? new Date(card.dueDate).toLocaleDateString() : '—')
+            )}
+          </dd>
+
+          <dt>List</dt>
+          <dd>
+            {canEdit ? (
+              <select
+                value={card.listId}
+                onChange={(e) => {
+                  const listId = e.target.value;
+                  const siblings = cardsByList(listId).filter((c) => c.id !== card.id);
+                  moveCard(card.id, listId, siblings.length);
+                }}
+              >
+                {board.lists.map((l) => (
+                  <option key={l.id} value={l.id}>
+                    {l.title}
+                  </option>
+                ))}
+              </select>
+            ) : (
+              lane?.title || '—'
             )}
           </dd>
 
@@ -372,12 +405,14 @@ function PeoplePanel({ onClose, selfId }) {
   return (
     <div ref={dialogRef} className="sheet sheet--narrow" role="dialog" aria-modal="true" aria-label="People">
       <header className="sheet__head">
-        <h2>
-          <Icon name="users" size={16} /> People
-        </h2>
-        <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
-          <Icon name="close" size={16} />
-        </button>
+        <div className="sheet__headtop">
+          <h2>
+            <Icon name="users" size={16} /> People
+          </h2>
+          <button type="button" className="iconbtn sheet__close" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
       </header>
 
       <div className="sheet__body">
@@ -449,12 +484,14 @@ function ActivityPanel({ onClose }) {
   return (
     <div ref={dialogRef} className="sheet sheet--narrow" role="dialog" aria-modal="true" aria-label="Activity">
       <header className="sheet__head">
-        <h2>
-          <Icon name="history" size={16} /> Activity
-        </h2>
-        <button type="button" className="iconbtn" onClick={onClose} aria-label="Close">
-          <Icon name="close" size={16} />
-        </button>
+        <div className="sheet__headtop">
+          <h2>
+            <Icon name="history" size={16} /> Activity
+          </h2>
+          <button type="button" className="iconbtn sheet__close" onClick={onClose} aria-label="Close">
+            <Icon name="close" size={16} />
+          </button>
+        </div>
       </header>
 
       <div className="sheet__body">
@@ -496,7 +533,11 @@ function useDialog(onClose) {
         (el) => !el.disabled && el.offsetParent !== null
       );
 
-    node?.querySelector('[data-autofocus], input, textarea, button')?.focus();
+    const preferred =
+      node?.querySelector('[data-autofocus]') ||
+      node?.querySelector('input:not([type="hidden"]), textarea, select') ||
+      node?.querySelector('button');
+    preferred?.focus();
 
     const onKeyDown = (e) => {
       if (e.key === 'Escape') {

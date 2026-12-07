@@ -54,7 +54,7 @@ function BoardGate({ onExit }) {
   }
 
   if (!board) return null;
-  return <Board selfId={user?.id} />;
+  return <Board selfId={user?.id} onExit={onExit} />;
 }
 
 export default function BoardPage({ boardId, onExit }) {

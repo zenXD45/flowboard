@@ -19,7 +19,24 @@ const PATHS = {
   search: 'M10.5 18a7.5 7.5 0 100-15 7.5 7.5 0 000 15zM21 21l-5.2-5.2',
   grip: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
   filter: 'M3 4h18l-7 8v6l-4 2v-8L3 4z',
-  download: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3'
+  download: 'M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3',
+  more: 'M6 12h.01M12 12h.01M18 12h.01',
+  arrowRight: 'M5 12h14M13 6l6 6-6 6',
+  arrowUpRight: 'M7 17L17 7M9 7h8v8',
+  sun: 'M12 17a5 5 0 100-10 5 5 0 000 10zM12 1v2M12 21v2M4.2 4.2l1.4 1.4M18.4 18.4l1.4 1.4M1 12h2M21 12h2M4.2 19.8l1.4-1.4M18.4 5.6l1.4-1.4',
+  moon: 'M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z',
+  menu: 'M4 7h16M4 12h16M4 17h16',
+  eye: 'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7zM12 15a3 3 0 100-6 3 3 0 000 6z',
+  eyeOff: 'M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.2A10.6 10.6 0 0112 5c6.5 0 10 7 10 7a18 18 0 01-3 3.8M6.1 6.3C3.5 8 2 12 2 12s3.5 7 10 7a10 10 0 004.1-.9',
+  copy: 'M9 9h10v11H9zM5 15H4V4h11v1',
+  calendar: 'M4 6h16v15H4zM4 10h16M8 3v4M16 3v4',
+  tag: 'M3 12V4h8l10 10-8 8L3 12zM7.5 7.5h.01',
+  inbox: 'M4 13h5l2 3h2l2-3h5M4 13l2-8h12l2 8v6H4v-6z',
+  bolt: 'M13 2L4 14h6l-1 8 9-12h-6l1-8z',
+  columns: 'M4 4h7v16H4zM13 4h7v16h-7z',
+  gripVertical: 'M9 5h.01M9 12h.01M9 19h.01M15 5h.01M15 12h.01M15 19h.01',
+  dots: 'M5 12h.01M12 12h.01M19 12h.01',
+  move: 'M12 3v18M3 12h18M9 6l3-3 3 3M9 18l3 3 3-3M6 9l-3 3 3 3M18 9l3 3-3 3'
 };
 
 export default function Icon({ name, size = 16, className = '' }) {

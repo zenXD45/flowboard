@@ -1,26 +1,13 @@
 /* ==========================================================================
    FlowBoard — design system
-   A dense, calm operator surface. Dark-first, one restrained accent, a locked
-   four-step shape scale, three-step elevation, and a type ramp of seven sizes
-   over three weights — every one of them declared, and every one of them a
-   value the loaded face can actually draw.
+   A warm studio workspace: paper surfaces, ink text, a humanist serif for
+   titles and a humanist grotesque for the interface. Colour is carried by the
+   lanes, not by decoration, so a board reads as three places to put work
+   rather than three identical boxes.
    ========================================================================== */
 
-/* Hanken Grotesk, self-hosted: a warm humanist grotesque with a genuine
-   400–700 variable axis, so a weight written in this file is a weight the
-   browser renders rather than one it rounds to whatever the OS happens to
-   carry. The old stack was `ui-sans-serif, system-ui, …` and loaded zero
-   faces — document.fonts.size was 0, and the seven weights in use (400 500
-   540 560 600 620 640) measured as exactly two distinct widths. The hierarchy
-   the code described never reached the screen, and it was a different
-   typeface on every platform.
-   Not Geist. Geist was the first face chosen here and this project's own
-   detector rejected it: Inter, Roboto, Geist, Plus Jakarta Sans and Space
-   Grotesk are the handful every AI-built interface converges on, so reaching
-   for one is the surest way to keep looking assembled rather than designed.
-   Hanken's humanist skeleton also suits the palette better than a cool tech
-   grotesque would — these surfaces are warm near-black, not blue-black.
-   Latin subset, 34 KB, `swap` plus a preload so text is never invisible. */
+/* Hanken Grotesk — the interface face. Warm humanist skeleton, genuine
+   400–700 axis. Latin subset, 34 KB, preloaded from index.html. */
 @font-face {
   font-family: 'Hanken Grotesk';
   font-style: normal;
@@ -29,155 +16,199 @@
   src: url('/fonts/hanken-latin.woff2') format('woff2');
 }
 
+/* Source Serif 4 — the display face. Used only for page titles, the wordmark,
+   lane names and the numbers that need to feel authored. Variable opsz/wght. */
+@font-face {
+  font-family: 'Source Serif 4';
+  font-style: normal;
+  font-weight: 400 600;
+  font-display: swap;
+  src: url('/fonts/source-serif-latin.woff2') format('woff2');
+}
+
 /* ------------------------------------------------------------------ tokens */
 
 :root {
-  /* surfaces, darkest to lightest */
-  --bg: #0f0e0d;
-  --surface-1: #171615; /* cards, panels, topbar */
-  --surface-2: #201e1c; /* inputs, hover fills */
-  --surface-3: #2a2725; /* pressed / nested chips */
-  --scrim: rgb(0 0 0 / 58%);
+  /* ground — warm espresso, not blue-black */
+  --bg: #14110f;
+  --bg-deep: #0d0b0a;
+  --surface-1: #1d1916;
+  --surface-2: #26211c;
+  --surface-3: #312a23;
+  --surface-raised: #221e1a;
+  --scrim: rgb(4 2 1 / 66%);
+  --glow-a: rgb(122 201 171 / 9%);
+  --glow-b: rgb(230 180 102 / 6%);
 
   /* lines */
-  --line: #322e2a;
-  --line-soft: #24211e;
-  --line-strong: #4a443e;
+  --line: #3a3028;
+  --line-soft: #2b241e;
+  --line-strong: #584b3d;
 
-  /* ink — every value clears 4.5:1 on surface-1/2/3 */
-  --ink: #f4f0ec; /* 13.1:1 worst case */
-  --ink-2: #b8b0a8; /*  6.9:1 */
-  --ink-3: #978f88; /*  4.7:1 — tertiary text, never interactive labels */
+  /* ink — each value verified against the surfaces it lands on */
+  --ink: #f6f0e6;
+  --ink-2: #c7b9a7;
+  --ink-3: #9d9082;
+  --ink-inverse: #17130f;
 
-  /* accent */
-  --accent: #7fc7a8; /* interactive fill */
-  --accent-ink: #0d2119; /* text on the fill — 8.5:1 */
-  --accent-text: #7fc7a8; /* accent as text or icon — 7.5:1 */
-  --accent-wash: color-mix(in srgb, var(--accent) 12%, transparent);
+  /* accent — a single deep teal, used for interaction, never as a wash */
+  --accent: #7ac9ab;
+  --accent-ink: #0b241b;
+  --accent-text: #8fd8bc;
+  --accent-wash: color-mix(in srgb, var(--accent) 13%, transparent);
   --accent-line: color-mix(in srgb, var(--accent) 42%, transparent);
 
   /* status */
-  --danger: #ef7d6c; /* as text — 5.5:1 */
-  --danger-fill: #c2452f; /* as a fill, white text — 5.0:1 */
-  --warn: #e5ab5e; /* as text — 7.3:1 */
-  --warn-fill: #e5ab5e;
-  --warn-ink: #241a09;
+  --danger: #ee8a78;
+  --danger-fill: #c14b36;
+  --warn: #e8b566;
+  --warn-fill: #e8b566;
+  --warn-ink: #2a1d06;
 
-  /* label chips: text is 7.5:1 on its own tint in dark */
-  --lab-p1: #ecacb5;
-  --lab-bug: #ecbdac;
-  --lab-p2: #ecd4ac;
-  --lab-docs: #acecce;
-  --lab-p3: #accaec;
-  --lab-design: #caacec;
-  --lab-misc: #acbdec;
-  --labbg-p1: #481e23;
-  --labbg-bug: #48291e;
-  --labbg-p2: #48391e;
-  --labbg-docs: #1e4834;
-  --labbg-p3: #1e3248;
-  --labbg-design: #321e48;
-  --labbg-misc: #1e2948;
+  /* lane colours — one per list, rotating. Text-safe in both themes. */
+  --lane-0: #84d0b3;
+  --lane-0-wash: #1d3a2f;
+  --lane-1: #e8b566;
+  --lane-1-wash: #3d2f1a;
+  --lane-2: #eb9aa6;
+  --lane-2-wash: #3e2027;
+  --lane-3: #93c6ea;
+  --lane-3-wash: #1c3245;
+  --lane-4: #c9a7e6;
+  --lane-4-wash: #30213d;
 
-  /* shape — four steps, no more */
-  --r-1: 6px; /* micro: icon buttons, chips */
-  --r-2: 8px; /* controls: buttons, inputs, cards */
-  --r-3: 10px; /* containers: columns, sheets, toasts */
+  /* label chips */
+  --lab-p1: #f0aeb7;
+  --lab-bug: #f0c0ae;
+  --lab-p2: #efd7ae;
+  --lab-docs: #aeeccf;
+  --lab-p3: #aecfee;
+  --lab-design: #cfaeec;
+  --lab-misc: #b4c2ee;
+  --labbg-p1: #4b1f25;
+  --labbg-bug: #4a2a1d;
+  --labbg-p2: #4a3a1d;
+  --labbg-docs: #1d4a35;
+  --labbg-p3: #1d334a;
+  --labbg-design: #331d4a;
+  --labbg-misc: #1d294a;
+
+  /* shape */
+  --r-1: 6px;
+  --r-2: 9px;
+  --r-3: 13px;
+  --r-4: 18px;
   --r-pill: 999px;
 
-  /* elevation */
-  --shadow-1: 0 1px 2px rgb(0 0 0 / 40%);
-  --shadow-2: 0 4px 12px -2px rgb(0 0 0 / 50%), 0 2px 4px -2px rgb(0 0 0 / 40%);
-  --shadow-3: 0 24px 60px -12px rgb(0 0 0 / 68%), 0 8px 20px -8px rgb(0 0 0 / 55%);
+  /* elevation — warm shadows, never grey */
+  --shadow-1: 0 1px 2px rgb(0 0 0 / 34%);
+  --shadow-2: 0 8px 20px -8px rgb(0 0 0 / 58%), 0 2px 5px -2px rgb(0 0 0 / 44%);
+  --shadow-3: 0 30px 70px -20px rgb(0 0 0 / 72%), 0 10px 24px -12px rgb(0 0 0 / 60%);
 
-  /* motion — one easing family, three durations */
+  /* motion */
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.64, 1);
   --t-fast: 120ms;
-  --t-base: 180ms;
-  --t-slow: 240ms;
+  --t-base: 190ms;
+  --t-slow: 280ms;
 
-  --font: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI',
-    Roboto, 'Helvetica Neue', sans-serif;
+  --font: 'Hanken Grotesk', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+  --display: 'Source Serif 4', 'Iowan Old Style', Georgia, serif;
+  --mono: ui-monospace, SFMono-Regular, 'SF Mono', Menlo, monospace;
 
-  /* Type ramp — seven sizes. Steps are 1px at the dense end where labels sit
-     a hair apart, then open to 2–4px once we are above body size, because a
-     heading needs a visible gap to be a heading. Every font-size below
-     resolves to one of these; no other value appears. */
-  --t-2xs: 11px; /* micro: card labels, badges, counters */
-  --t-xs: 12px; /* metadata: timestamps, counts, hints */
-  --t-sm: 13px; /* labels and compact controls */
-  --t-md: 14px; /* body */
-  --t-lg: 16px; /* emphasis, chrome-bar titles, sub-headings */
-  --t-xl: 19px; /* section headings (h2) */
-  --t-2xl: 23px; /* page titles (h1) and the wordmark */
+  /* type ramp */
+  --t-2xs: 11px;
+  --t-xs: 12px;
+  --t-sm: 13px;
+  --t-md: 14px;
+  --t-lg: 16px;
+  --t-xl: 20px;
+  --t-2xl: 26px;
 
-  /* Weights — four steps, all inside the face's 400–700 axis: 400 reads,
-     500 labels, 600 heads, 700 reserved and currently unused. Written as
-     literals rather than tokens because unlike a size, `600` already says
-     what it is; the policy that matters is that nothing off-axis appears. */
-  --lh-tight: 1.2;
-  --lh-snug: 1.38;
-  --lh-body: 1.5;
-  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+  --lh-tight: 1.15;
+  --lh-snug: 1.35;
+  --lh-body: 1.55;
+
+  --dot: rgb(246 240 230 / 5%);
 }
 
-/* The theme is resolved in JS and set as `data-theme` on <html> (see
-   lib/theme.js), so this is the only place the light palette lives — an
-   explicit light choice and a light system preference both land here. */
-/* Depth ladder, darkest to lightest. The dark theme is held together by its
-   borders, which are visible against near-black; a light theme has to get
-   structure from tone instead. The values before this were flat: --surface-2
-   and --surface-1 were both #ffffff, so every hover fill, input and segmented
-   track measured exactly 1.00:1 against the card or topbar it sat on. Only
-   dark mode looked like it had states. Columns used to need a rung of their
-   own here; they are lanes now and take no fill, so the ladder stops at the
-   card. */
+/* The theme is resolved in JS and written to <html data-theme> (lib/theme.js),
+   so this is the only place the light palette lives. Light is warm paper, not
+   a bleached white — the canvas is deliberately recessed below the cards. */
 :root[data-theme="light"] {
-  --bg: #eeebe5; /* the canvas, deliberately recessed */
-  --surface-1: #ffffff; /* cards, panels, topbar */
-  --surface-2: #f7f4ef; /* inputs, hover fills */
-  --surface-3: #ece7df; /* pressed / nested chips */
-  --scrim: rgb(40 30 22 / 42%);
+  --bg: #f1ece2;
+  --bg-deep: #e7e0d2;
+  --surface-1: #fffdf8;
+  --surface-2: #f7f2e8;
+  --surface-3: #ece4d6;
+  --surface-raised: #ffffff;
+  --scrim: rgb(38 28 18 / 44%);
+  --glow-a: rgb(22 112 92 / 7%);
+  --glow-b: rgb(197 129 40 / 7%);
 
-  --line: #dcd5cb;
-  --line-soft: #e6e0d6;
-  --line-strong: #bab2a7;
+  --line: #e1d8c8;
+  --line-soft: #ece5d8;
+  --line-strong: #c7b9a4;
 
-  /* Every ink value is verified against the worst surface it lands on. */
-  --ink: #211d1a; /* 14.1:1 worst case */
-  --ink-2: #57504a; /*  6.7:1 */
-  --ink-3: #665e57; /*  5.3:1 — darkened to hold 4.5:1 on the recessed canvas */
+  --ink: #211d17;
+  --ink-2: #5c5347;
+  /* 4.84:1 on the recessed canvas and 5.61:1 on cards. The previous value
+     cleared 4.5 on cards but fell just short on the background. */
+  --ink-3: #6f6559;
+  --ink-inverse: #fffdf8;
 
-  --accent: #1f6653;
-  --accent-ink: #ffffff; /* 6.8:1 */
-  --accent-text: #1f6653; /* 5.8:1 */
-  --accent-line: color-mix(in srgb, var(--accent) 38%, transparent);
+  --accent: #176b57;
+  --accent-ink: #ffffff;
+  --accent-text: #12594a;
+  --accent-wash: color-mix(in srgb, var(--accent) 11%, transparent);
+  --accent-line: color-mix(in srgb, var(--accent) 36%, transparent);
 
-  --danger: #b3371f; /* 5.2:1 */
-  --danger-fill: #c2452f;
-  --warn: #8a5a10; /* 5.1:1 */
-  --warn-fill: #e5ab5e;
-  --warn-ink: #241a09;
+  --danger: #ad392a;
+  --danger-fill: #b23d2c;
+  --warn: #8c5c10;
+  --warn-fill: #e5b463;
+  --warn-ink: #2a1d06;
 
-  --lab-p1: #c02d41;
-  --lab-bug: #ac4b28;
-  --lab-p2: #8d6521;
-  --lab-docs: #1d7d51;
-  --lab-p3: #2a6ab3;
-  --lab-design: #7a30cf;
-  --lab-misc: #305bcf;
+  --lane-0: #1c725b;
+  --lane-0-wash: #e2efe8;
+  --lane-1: #8a5a0c;
+  --lane-1-wash: #f7ebd3;
+  --lane-2: #a33d50;
+  --lane-2-wash: #f8e4e7;
+  --lane-3: #2c668f;
+  --lane-3-wash: #e1edf6;
+  --lane-4: #6f4595;
+  --lane-4-wash: #eee4f6;
+
+  --lab-p1: #bd2c41;
+  --lab-bug: #a94a28;
+  --lab-p2: #896220;
+  --lab-docs: #1b7a4f;
+  --lab-p3: #2a68b0;
+  --lab-design: #7730cc;
+  --lab-misc: #2f59cb;
   --labbg-p1: #f8e2e5;
   --labbg-bug: #f8e8e2;
-  --labbg-p2: #f8f0e2;
-  --labbg-docs: #e2f8ee;
-  --labbg-p3: #e2ecf8;
+  --labbg-p2: #f8f0e1;
+  --labbg-docs: #e1f8ed;
+  --labbg-p3: #e1ebf8;
   --labbg-design: #ece2f8;
-  --labbg-misc: #e2e8f8;
+  --labbg-misc: #e1e7f8;
 
-  --shadow-1: 0 1px 2px rgb(60 45 30 / 9%);
-  --shadow-2: 0 4px 12px -2px rgb(60 45 30 / 13%), 0 2px 4px -2px rgb(60 45 30 / 9%);
-  --shadow-3: 0 24px 60px -12px rgb(60 45 30 / 22%), 0 8px 20px -8px rgb(60 45 30 / 13%);
+  --shadow-1: 0 1px 2px rgb(70 53 32 / 8%);
+  --shadow-2: 0 10px 24px -12px rgb(70 53 32 / 24%), 0 2px 5px -2px rgb(70 53 32 / 10%);
+  --shadow-3: 0 34px 80px -24px rgb(70 53 32 / 30%), 0 12px 28px -14px rgb(70 53 32 / 16%);
+
+  --dot: rgb(33 29 23 / 5%);
 }
+
+/* Lane tone mapping. Any element with data-tone gets a --lane / --lane-wash
+   pair; columns, dock items and the card sheet all read from those two. */
+[data-tone="0"] { --lane: var(--lane-0); --lane-wash: var(--lane-0-wash); }
+[data-tone="1"] { --lane: var(--lane-1); --lane-wash: var(--lane-1-wash); }
+[data-tone="2"] { --lane: var(--lane-2); --lane-wash: var(--lane-2-wash); }
+[data-tone="3"] { --lane: var(--lane-3); --lane-wash: var(--lane-3-wash); }
+[data-tone="4"] { --lane: var(--lane-4); --lane-wash: var(--lane-4-wash); }
 
 /* -------------------------------------------------------------------- base */
 
@@ -187,54 +218,39 @@ html, body, #root { height: 100%; }
 
 body {
   margin: 0;
-  background: var(--bg);
+  background:
+    radial-gradient(1100px 540px at 88% -8%, var(--glow-a), transparent 62%),
+    radial-gradient(900px 520px at -8% 104%, var(--glow-b), transparent 60%),
+    var(--bg);
+  background-attachment: fixed;
   color: var(--ink);
   font-family: var(--font);
   font-size: var(--t-md);
-  line-height: 1.5;
+  line-height: var(--lh-body);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 button, input, textarea, select { font: inherit; color: inherit; }
 
-/* Headings, sized explicitly. Left to the UA they take the browser's scale —
-   h1 at 2em, h2 at 1.5em — so the same element rendered at 21px inside the
-   activity panel and 15px inside settings, and neither was a choice. Three
-   sizes, each a clear step from the one below: page, section, sub-section.
-   Tracking tightens as size grows, which is what makes a ramp feel drawn
-   rather than stepped. */
 h1, h2, h3 {
   margin: 0;
+  font-family: var(--display);
   font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: var(--lh-tight);
   text-wrap: balance;
 }
-h1 {
-  font-size: var(--t-2xl);
-  letter-spacing: -0.02em;
-  line-height: var(--lh-tight);
-}
-h2 {
-  font-size: var(--t-xl);
-  letter-spacing: -0.015em;
-  line-height: var(--lh-tight);
-}
-h3 {
-  font-size: var(--t-lg);
-  letter-spacing: -0.01em;
-  line-height: var(--lh-snug);
-}
+h1 { font-size: clamp(28px, 4.4vw, 42px); }
+h2 { font-size: var(--t-xl); letter-spacing: -0.018em; }
+h3 { font-size: var(--t-lg); letter-spacing: -0.012em; line-height: var(--lh-snug); }
 
-p { margin: 0; }
+p { margin: 0; text-wrap: pretty; }
 
 ::selection { background: var(--accent-line); color: var(--ink); }
 
 .muted { color: var(--ink-3); }
 
-/* A label that exists for assistive technology but must not take a slot in a
-   dense layout. `clip-path` rather than `display: none` or `visibility: hidden`,
-   both of which remove it from the accessibility tree — which is the entire
-   point of writing it. */
 .vh {
   position: absolute;
   width: 1px;
@@ -249,15 +265,12 @@ p { margin: 0; }
 
 .icon { flex-shrink: 0; display: block; }
 
-/* One focus treatment everywhere: a visible ring that survives both themes.
-   Text fields opt out below because they carry their own, stronger indicator. */
 :focus-visible {
   outline: 2px solid var(--accent-text);
   outline-offset: 2px;
 }
 input:focus-visible, textarea:focus-visible, select:focus-visible { outline: none; }
 
-/* Thin, theme-aware scrollbars so the board canvas does not read as chrome. */
 * { scrollbar-width: thin; scrollbar-color: var(--line-strong) transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }
 *::-webkit-scrollbar-track { background: transparent; }
@@ -269,11 +282,26 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 }
 *::-webkit-scrollbar-thumb:hover { background: var(--ink-3); background-clip: content-box; }
 
-/* ------------------------------------------------------------- boot state */
+/* ------------------------------------------------------------------- logo */
 
-/* The app-level boot ring. The board's centred shell used to share this rule;
-   it now lives beside .board-shell, because a modifier must come after the base
-   rule it modifies — see the note there. */
+.brandmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--accent-text);
+}
+.brandmark__mark { display: block; }
+.brandmark__word {
+  color: var(--ink);
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+/* -------------------------------------------------------------- boot state */
+
 .boot {
   display: grid;
   place-content: center;
@@ -282,7 +310,6 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   height: 100%;
   color: var(--ink-3);
 }
-
 .boot-ring {
   width: 22px;
   height: 22px;
@@ -291,83 +318,52 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   border-radius: 50%;
   animation: spin 700ms linear infinite;
 }
-
 @keyframes spin { to { transform: rotate(360deg); } }
 
-/* Board loading skeleton. Each block is a placeholder of the real thing, sized
-   from the same radius and column width the board uses. The shimmer is a
-   transform on a pseudo-element rather than a background-position animation,
-   so it stays on the compositor and does not repaint the column behind it. */
 .skel {
   display: flex;
   justify-content: center;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
   padding: 0 20px;
   overflow-x: auto;
 }
-/* Centring only once the columns fit. Centred overflow is unreachable: the
-   first column would sit past the left edge with no way to scroll back to it.
-   Three 276px columns plus gaps and gutters need 892px, so the switch point is
-   set above that, not at the phone breakpoint. */
-@media (max-width: 920px) {
+@media (max-width: 940px) {
   .skel { justify-content: flex-start; }
 }
-
-/* Lane-shaped: no frame of its own, a full-width header bar carrying the rule
-   that the real column's header carries, then card placeholders. The col gap of
-   9px is the same gap the real header rule leaves above the first card. */
 .skel__col {
   display: flex;
   flex-direction: column;
   gap: 9px;
-  width: 276px;
+  width: 292px;
   flex-shrink: 0;
 }
-
 .skel__bar,
 .skel__card {
   display: block;
   border-radius: var(--r-2);
-  background: linear-gradient(
-    90deg,
-    var(--surface-2) 0%,
-    var(--surface-3) 45%,
-    var(--surface-2) 90%
-  );
+  background: linear-gradient(90deg, var(--surface-2) 0%, var(--surface-3) 45%, var(--surface-2) 90%);
   background-size: 220% 100%;
   animation: skel-sweep 1.4s var(--ease) infinite;
 }
-/* The rule the real column header draws, and the header's own height, so the
-   first card lands where it will land once data arrives. box-sizing is
-   border-box everywhere, so the 13px of shimmer is the content box and the
-   rest is padding plus the 1px rule: 45 = 13 content + 31 pad + 1 rule.
-   45 is measured off `.column__head`, not derived — the header is as tall as
-   its tallest child (title block and menu button), and a derived 44 was one
-   pixel short of it at every viewport. `content-box` keeps the gradient off
-   the padding so the bar still reads as 13px rather than as a 44px block. */
 .skel__bar {
-  height: 45px;
-  padding-bottom: 31px;
+  height: 49px;
+  padding-bottom: 33px;
   border-bottom: 1px solid var(--line-soft);
   background-clip: content-box;
 }
-.skel__card { height: 62px; }
-.skel__card--short { height: 44px; }
+.skel__card { height: 66px; }
+.skel__card--short { height: 46px; }
 
 @keyframes skel-sweep {
   from { background-position: 120% 0; }
   to { background-position: -120% 0; }
 }
-
 .skel__note { margin-top: 18px; color: var(--ink-3); font-size: var(--t-sm); }
 
-/* The skeleton mirrors the board's own mobile rule — same column width, same
-   horizontal overflow — so the swap from skeleton to real columns does not
-   reflow anything under the user's thumb. */
-@media (max-width: 460px) {
-  .skel { padding: 0 14px; overflow-x: auto; }
-  .skel__col { width: min(276px, 82vw); }
+@media (max-width: 480px) {
+  .skel { padding: 0 14px; }
+  .skel__col { width: min(292px, 82vw); }
 }
 
 /* ------------------------------------------------------------ form controls */
@@ -376,54 +372,54 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 7px;
-  min-height: 34px;
-  padding: 7px 14px;
-  border: 1px solid transparent;
+  gap: 8px;
+  min-height: 38px;
+  padding: 8px 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 74%, black);
   border-radius: var(--r-2);
-  background: var(--accent);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 88%, white), var(--accent));
   color: var(--accent-ink);
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 20%), var(--shadow-1);
   transition: background var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease);
+    transform var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
-.btn:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
-.btn:active { transform: translateY(1px); }
+.btn:hover {
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 78%, white), color-mix(in srgb, var(--accent) 92%, black));
+}
+.btn:active { transform: translateY(1px) scale(0.995); }
 .btn:disabled { opacity: 0.55; cursor: progress; }
 
 .btn--ghost {
   background: transparent;
   border-color: var(--line);
   color: var(--ink);
+  box-shadow: none;
 }
 .btn--ghost:hover { background: var(--surface-2); border-color: var(--line-strong); }
 
-.btn--danger { background: var(--danger-fill); color: #fff; }
+.btn--danger { background: var(--danger-fill); border-color: var(--danger-fill); color: #fff; }
 .btn--danger:hover { background: color-mix(in srgb, var(--danger-fill) 86%, #000); }
 
-.btn--wide { width: 100%; padding: 9px; }
+.btn--wide { width: 100%; padding: 10px; }
+.btn--tiny { min-height: 28px; padding: 3px 10px; font-size: var(--t-xs); gap: 5px; }
 
-/* The one thing on this screen the user is actively waiting on. A static dimmed
-   button reads as disabled-and-broken, so it breathes instead — 1.1s is slow
-   enough to stay out of the way. Breathes within .btn:disabled's 0.55 rather
-   than up to full opacity, so it never flashes brighter than the idle state.
-   The auth card restates this at higher specificity; see .auth__form .btn.btn--busy. */
 .btn--busy { animation: breathe 1.1s var(--ease) 0s infinite; }
-@keyframes breathe {
-  50% { opacity: 0.42; }
-}
+@keyframes breathe { 50% { opacity: 0.5; } }
 
 .ghostbtn {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
+  gap: 7px;
+  min-height: 34px;
   padding: 6px 11px;
   border: 1px solid var(--line);
   border-radius: var(--r-2);
-  background: transparent;
+  background: color-mix(in srgb, var(--surface-1) 72%, transparent);
   color: var(--ink-2);
   font-weight: 500;
   white-space: nowrap;
@@ -431,19 +427,14 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
   transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
     color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
-.ghostbtn:hover {
-  background: var(--surface-2);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
+.ghostbtn:hover { background: var(--surface-2); border-color: var(--line-strong); color: var(--ink); }
 .ghostbtn:active { transform: scale(0.97); }
 
-/* Always visible — a hover-only control is unreachable by keyboard and touch. */
 .iconbtn {
   display: inline-grid;
   place-content: center;
-  width: 28px;
-  height: 28px;
+  width: 30px;
+  height: 30px;
   flex-shrink: 0;
   border: none;
   border-radius: var(--r-1);
@@ -456,32 +447,34 @@ input:focus-visible, textarea:focus-visible, select:focus-visible { outline: non
 .iconbtn:hover { background: var(--surface-3); color: var(--ink); }
 .iconbtn:active { transform: scale(0.94); }
 
+.theme-toggle { color: var(--ink-2); }
+.theme-toggle:hover { color: var(--accent-text); }
+
 input, textarea, select {
   width: 100%;
-  min-height: 34px;
-  padding: 7px 10px;
+  min-height: 38px;
+  padding: 8px 11px;
   border: 1px solid var(--line);
   border-radius: var(--r-2);
   background: var(--surface-2);
   color: var(--ink);
   outline: none;
-  /* The caret ships with the browser's default blue, which belongs to no
-     palette. Matching it to the accent is the cheapest signal that the field
-     was designed rather than dropped in. */
   caret-color: var(--accent-text);
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease),
+    background var(--t-fast) var(--ease);
 }
 input::placeholder, textarea::placeholder { color: var(--ink-3); }
-
+input:hover, textarea:hover, select:hover { border-color: var(--line-strong); }
 input:focus, textarea:focus, select:focus {
   border-color: var(--accent-text);
+  background: var(--surface-1);
   box-shadow: 0 0 0 3px var(--accent-wash);
 }
 input:disabled, textarea:disabled { opacity: 0.7; cursor: not-allowed; }
 textarea { resize: vertical; }
 
-label { display: block; color: var(--ink-2); font-size: var(--t-sm); }
-label input, label textarea { margin-top: 5px; }
+label { display: block; color: var(--ink-2); font-size: var(--t-sm); font-weight: 500; }
+label input, label textarea { margin-top: 6px; }
 
 /* ------------------------------------------------------------ small pieces */
 
@@ -496,6 +489,7 @@ label input, label textarea { margin-top: 5px; }
   white-space: nowrap;
 }
 .pill--warn { background: color-mix(in srgb, var(--warn-fill) 18%, transparent); color: var(--warn); }
+.pill--ok { background: var(--accent-wash); color: var(--accent-text); }
 
 .chip {
   display: inline-block;
@@ -511,69 +505,222 @@ label input, label textarea { margin-top: 5px; }
 
 .auth {
   display: grid;
-  place-content: center;
+  grid-template-columns: minmax(0, 1.06fr) minmax(380px, 0.94fr);
   min-height: 100%;
-  padding: 24px;
 }
 
-.auth__card {
-  width: min(384px, 92vw);
-  padding: 30px;
+.auth__aside {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(22px, 3.2vw, 38px);
+  padding: clamp(28px, 5vw, 72px);
+  overflow: hidden;
+  border-right: 1px solid var(--line);
+  background:
+    radial-gradient(700px 380px at 16% 10%, var(--glow-a), transparent 65%),
+    radial-gradient(520px 360px at 90% 96%, var(--glow-b), transparent 60%),
+    linear-gradient(160deg, color-mix(in srgb, var(--surface-1) 55%, transparent), transparent 62%);
+}
+/* A very faint dot field gives the paper a tooth without a texture asset. */
+.auth__aside::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, black, transparent 85%);
+  pointer-events: none;
+}
+.auth__aside > * { position: relative; z-index: 1; }
+
+.auth__story { max-width: 520px; }
+.auth__kicker {
+  margin-bottom: 12px;
+  color: var(--accent-text);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.auth__headline {
+  max-width: 13ch;
+  font-family: var(--display);
+  font-size: clamp(34px, 4.6vw, 58px);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.03;
+  text-wrap: balance;
+}
+.auth__headline em {
+  color: var(--accent-text);
+  font-style: italic;
+  font-weight: 400;
+}
+.auth__lede {
+  max-width: 40ch;
+  margin-top: 16px;
+  color: var(--ink-2);
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.auth__preview {
+  width: min(560px, 100%);
+  padding: 14px;
   border: 1px solid var(--line);
-  border-radius: var(--r-3);
+  border-radius: var(--r-4);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  box-shadow: var(--shadow-3);
+  transform: rotate(-1.1deg);
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: rotate(-1.1deg) translateY(0); }
+  50% { transform: rotate(-0.4deg) translateY(-7px); }
+}
+.auth__preview-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 12px;
+}
+.auth__preview-title {
+  font-family: var(--display);
+  font-size: 16px;
+  font-weight: 600;
+}
+.auth__preview-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--accent-text);
+  font-size: var(--t-xs);
+  font-weight: 600;
+}
+.auth__preview-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+  animation: pulse-dot 1.8s ease-in-out infinite;
+}
+.auth__preview-lanes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.auth__preview-lane {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 112px;
+  padding: 8px;
+  border-radius: var(--r-2);
+  background: var(--lane-wash);
+}
+.auth__preview-lanehead {
+  padding: 0 2px 2px;
+  color: var(--lane);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.auth__preview-card {
+  padding: 8px 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface-1);
+  color: var(--ink);
+  font-size: 11px;
+  line-height: 1.4;
+  box-shadow: var(--shadow-1);
+}
+.auth__preview-tag {
+  display: block;
+  width: fit-content;
+  margin-bottom: 4px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.auth__preview-tag[data-tone="rose"] { background: var(--lane-2-wash); color: var(--lane-2); }
+.auth__preview-tag[data-tone="amber"] { background: var(--lane-1-wash); color: var(--lane-1); }
+.auth__preview-tag[data-tone="mint"] { background: var(--lane-0-wash); color: var(--lane-0); }
+
+.auth__points {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 22px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+}
+.auth__points li { display: inline-flex; align-items: center; gap: 7px; }
+.auth__points .icon { color: var(--accent-text); }
+
+.auth__card {
+  align-self: center;
+  width: min(430px, calc(100% - 48px));
+  margin: 0 auto;
+  padding: clamp(28px, 3.4vw, 40px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-4);
   background: var(--surface-1);
   box-shadow: var(--shadow-3);
   animation: settle var(--t-slow) var(--ease);
 }
+.auth__mobilebrand { display: none; margin-bottom: 22px; }
 
 @keyframes settle {
-  from { opacity: 0; transform: translateY(6px); }
+  from { opacity: 0; transform: translateY(8px); }
 }
 
-/* Staggered entrance in reading order, 34ms apart, so the card assembles
-   instead of snapping in as one block. `backwards` is load-bearing: without a
-   fill mode each element sits at full opacity for its whole delay and then
-   jumps to 0, which reads as a flicker rather than an entrance. */
-.auth__brand,
-.auth__tag,
-.auth__form > *,
-.auth__swap {
-  animation: settle var(--t-base) var(--ease) backwards;
+.auth__eyebrow {
+  margin-bottom: 8px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
 }
-.auth__brand { animation-delay: 40ms; }
-.auth__tag { animation-delay: 74ms; }
-/* nth-of-type rather than nth-child: the error <p> is conditional, and
-   nth-child would renumber every field below it on failure and replay the
-   whole stagger mid-submit. */
-.auth__form label:nth-of-type(1) { animation-delay: 108ms; }
-.auth__form label:nth-of-type(2) { animation-delay: 142ms; }
-.auth__form label:nth-of-type(3) { animation-delay: 176ms; }
-.auth__form .btn { animation-delay: 210ms; }
-/* The whole shorthand is restated here, not just the delay. .auth__form > *
-   below is also (0,1,0) and appears later in the file, so .btn--busy on its
-   own loses the cascade and the button keeps playing settle while busy.
-   animation-delay: 0s is included so the pulse isn't held behind the 210ms
-   stagger delay that .auth__form .btn sets. */
-.auth__form .btn.btn--busy { animation: breathe 1.1s var(--ease) 0s infinite; }
-.auth__swap { animation-delay: 244ms; }
+.auth__brand { font-size: clamp(27px, 3vw, 33px); letter-spacing: -0.03em; }
+.auth__tag { margin: 8px 0 24px; color: var(--ink-3); font-size: var(--t-md); }
 
-/* The wordmark rides h1's size and only tightens its tracking — a display
-   line wants more compression than a page title, but it is not a second size. */
-.auth__brand { letter-spacing: -0.025em; }
-.auth__tag { margin: 6px 0 22px; color: var(--ink-3); font-size: var(--t-md); }
-
-.auth__form { display: grid; gap: 13px; }
+.auth__form { display: grid; gap: 14px; }
+.auth__form .btn { min-height: 46px; margin-top: 4px; }
+.auth__password { position: relative; display: block; }
+.auth__password input { padding-right: 42px; }
+.auth__reveal {
+  position: absolute;
+  right: 4px;
+  bottom: 4px;
+  display: grid;
+  place-content: center;
+  width: 32px;
+  height: 30px;
+  border: none;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+.auth__reveal:hover { color: var(--ink); background: var(--surface-3); }
 
 .auth__error {
-  padding: 9px 11px;
+  padding: 10px 12px;
   border: 1px solid color-mix(in srgb, var(--danger) 34%, transparent);
   border-radius: var(--r-2);
-  background: color-mix(in srgb, var(--danger) 12%, transparent);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
   color: var(--danger);
   font-size: var(--t-sm);
 }
 
-.auth__swap { margin: 20px 0 0; color: var(--ink-3); font-size: var(--t-sm); text-align: center; }
+.auth__swap { margin: 22px 0 0; color: var(--ink-3); font-size: var(--t-sm); text-align: center; }
 .auth__swap button {
   min-height: 24px;
   padding: 2px 4px;
@@ -584,110 +731,210 @@ label input, label textarea { margin-top: 5px; }
   font-weight: 600;
   cursor: pointer;
 }
-.auth__swap button:hover { text-decoration: underline; text-underline-offset: 2px; }
+.auth__swap button:hover { text-decoration: underline; text-underline-offset: 3px; }
 
-/* Social sign-in sits above the password form: on a return visit the identity
-   provider is the faster path, and it keeps the primary action unambiguous. */
-/* The provider list mounts after /auth/providers resolves, well after the card
-   has finished its stagger, so it gets its own one-shot entrance instead of
-   being slotted into a delay scale that has already played. */
-.auth__social { display: grid; gap: 9px; margin-bottom: 18px; animation: settle var(--t-base) var(--ease); }
+.auth__social { display: grid; gap: 9px; margin-bottom: 18px; }
 .auth__social:empty { display: none; }
 
-/* Transparent rather than a surface fill: the card is already a surface, so a
-   second resting fill inside it would either add a step nobody asked for or
-   disappear into it. The border carries the resting state and the hover fill
-   below uses --surface-2, which is distinct from --surface-1 in both themes.
-   This mirrors .btn--ghost, which is verified against both themes, and keeps
-   the accent submit button below as the single primary action while social
-   sits first by position. */
 .auth__provider {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 10px;
   width: 100%;
-  min-height: 44px;
+  min-height: 46px;
   padding: 0 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-2);
-  background: transparent;
+  background: var(--surface-2);
   color: var(--ink);
-  font: inherit;
   font-size: var(--t-md);
   font-weight: 500;
   cursor: pointer;
-  /* transform rides along with the fill change: a button that changes colour on
-     press but never moves doesn't register as pressed. */
   transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
     transform var(--t-fast) var(--ease);
 }
-.auth__provider:active:not(:disabled) { transform: scale(0.98); }
-.auth__provider:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.auth__provider:active:not(:disabled) { transform: scale(0.985); }
 .auth__provider:disabled { opacity: 0.6; cursor: not-allowed; }
 .auth__provider svg { flex: none; }
-
-/* The hover fill is gated on a real pointer. On touch, :hover sticks after a
-   tap and leaves the button looking selected until you tap somewhere else —
-   which on this screen means until the browser navigates away. */
 @media (hover: hover) and (pointer: fine) {
-  .auth__provider:hover:not(:disabled) { background: var(--surface-2); border-color: var(--line-strong); }
+  .auth__provider:hover:not(:disabled) { background: var(--surface-3); border-color: var(--line-strong); }
 }
 
-/* The submit sits directly under this button in the same form; .btn is 34px
-   and .btn--wide only reaches ~38px, so without this the two full-width
-   actions read as different sizes. 44px is also the touch floor. */
-.auth__form .btn { min-height: 44px; }
-
-/* The rule carries the word "or" so the two sign-in paths read as alternatives
-   rather than as one long form. */
 .auth__or {
   display: flex;
   align-items: center;
   gap: 12px;
   margin: 0 0 18px;
   color: var(--ink-3);
-  font-size: var(--t-xs);
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  letter-spacing: 0.09em;
   text-transform: uppercase;
-  letter-spacing: 0.06em;
-  animation: settle var(--t-base) var(--ease);
 }
 .auth__or::before,
 .auth__or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 
+@media (max-width: 980px) {
+  .auth { grid-template-columns: 1fr; }
+  .auth__aside { display: none; }
+  .auth__card { width: min(440px, calc(100% - 32px)); margin: auto; }
+  .auth__mobilebrand { display: block; }
+}
+
 /* -------------------------------------------------------------- dashboard */
 
-.dash { max-width: 960px; margin: 0 auto; padding: 44px 24px 88px; }
+.dash {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: clamp(20px, 3.4vw, 40px) clamp(16px, 4vw, 40px) 72px;
+}
 
 .dash__top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 16px;
-  margin-bottom: 28px;
+  margin-bottom: clamp(28px, 5vw, 58px);
 }
-.dash__brand { letter-spacing: -0.025em; }
+.dash__top-actions { display: flex; align-items: center; gap: 8px; }
 
-.dash__new { display: flex; gap: 9px; max-width: 520px; margin-bottom: 28px; }
-.dash__new input { flex: 1; }
+.dash__hero {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 32px;
+  margin-bottom: 30px;
+}
+.dash__hero-copy { max-width: 620px; }
+.dash__kicker {
+  margin-bottom: 10px;
+  color: var(--accent-text);
+  font-size: var(--t-xs);
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+.dash__hero h1 {
+  font-size: clamp(32px, 5.4vw, 56px);
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+.dash__hero h1 span { color: var(--accent-text); font-style: italic; font-weight: 400; }
+.dash__lede { max-width: 52ch; margin-top: 14px; color: var(--ink-2); font-size: 15px; }
 
-/* Deliberately no entrance. The board's cascade is the app's one authored
-   moment — the only place it performs. A dashboard that also animated on arrival
-   would make that gesture the default instead of the signature, and an operator
-   surface should be present the instant it is needed. */
+.dash__stats { display: flex; gap: 0; margin: 0; padding-bottom: 6px; }
+.dash__stats > div { padding: 0 20px; border-left: 1px solid var(--line); }
+.dash__stats > div:first-child { border-left: 0; padding-left: 0; }
+.dash__stats dt {
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.dash__stats dd {
+  margin: 2px 0 0;
+  font-family: var(--display);
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.dash__new {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(660px, 100%);
+  margin-bottom: clamp(30px, 4vw, 44px);
+  padding: 6px 6px 6px 16px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-1);
+  transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease),
+    transform var(--t-base) var(--ease);
+}
+.dash__new:focus-within {
+  border-color: var(--accent-text);
+  box-shadow: 0 0 0 4px var(--accent-wash), var(--shadow-2);
+}
+.dash__new-icon { display: grid; place-items: center; color: var(--accent-text); }
+.dash__new input {
+  flex: 1;
+  min-width: 0;
+  min-height: 40px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  font-size: var(--t-md);
+}
+.dash__new input:focus { box-shadow: none; background: transparent; }
+.dash__new .btn { border-radius: var(--r-pill); min-height: 40px; padding: 0 18px; }
+
+.dash__toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+.dash__toolbar h2 { display: flex; align-items: center; gap: 10px; font-size: 23px; }
+.dash__count {
+  padding: 2px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-3);
+  font-family: var(--font);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.dash__search {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: min(260px, 100%);
+  height: 36px;
+  padding: 0 8px 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-1);
+  color: var(--ink-3);
+}
+.dash__search:focus-within { border-color: var(--accent-text); box-shadow: 0 0 0 3px var(--accent-wash); }
+.dash__search input {
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: var(--t-sm);
+  box-shadow: none;
+}
+.dash__search input:focus { box-shadow: none; background: transparent; }
+.dash__search .iconbtn { width: 24px; height: 24px; }
+
 .dash__grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(212px, 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(256px, 1fr));
+  gap: 14px;
 }
 
 .boardcard {
-  display: grid;
-  justify-items: start;
-  gap: 6px;
-  padding: 16px;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  min-height: 196px;
+  padding: 18px;
+  overflow: hidden;
   border: 1px solid var(--line);
-  border-radius: var(--r-3);
+  border-radius: var(--r-4);
   background: var(--surface-1);
   box-shadow: var(--shadow-1);
   text-align: left;
@@ -695,59 +942,155 @@ label input, label textarea { margin-top: 5px; }
   transition: border-color var(--t-base) var(--ease), box-shadow var(--t-base) var(--ease),
     transform var(--t-base) var(--ease);
 }
-/* Gated on a real pointer, because the hover lifts the card. A touch device has
-   no hover to leave, so the lift would stick after every tap that opened a
-   board and stay until the page changed. `.card:hover` below is not gated: it
-   only moves the border and the shadow, which are harmless when they linger. */
+.boardcard::before {
+  content: '';
+  position: absolute;
+  inset: 0 0 auto;
+  height: 3px;
+  background: var(--lane, var(--accent));
+  opacity: 0.85;
+}
 @media (hover: hover) and (pointer: fine) {
   .boardcard:hover {
-    border-color: var(--accent-line);
+    border-color: color-mix(in srgb, var(--lane, var(--accent)) 45%, var(--line));
     box-shadow: var(--shadow-2);
-    transform: translateY(-2px);
+    transform: translateY(-3px);
   }
+  .boardcard:hover .boardcard__go { opacity: 1; transform: translate(0, 0); }
+  .boardcard:hover .boardcard__lane i { background: color-mix(in srgb, var(--lane, var(--accent)) 22%, var(--surface-3)); }
 }
-/* A press has to be felt. Without this the only response to tapping a board
-   card is the navigation itself, and a card that lifts on hover but never
-   yields under a finger reads as broken. */
-.boardcard:active {
-  box-shadow: var(--shadow-1);
-  transform: translateY(0) scale(0.985);
+.boardcard:active { transform: translateY(0) scale(0.99); box-shadow: var(--shadow-1); }
+
+.boardcard__top { display: flex; align-items: center; justify-content: space-between; }
+.boardcard__icon {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: var(--r-2);
+  background: var(--lane-wash, var(--surface-2));
+  color: var(--lane, var(--accent-text));
 }
-.boardcard__icon { color: var(--accent-text); }
-.boardcard__title { font-weight: 600; line-height: 1.35; }
-.boardcard__people { display: flex; gap: 4px; margin-top: 5px; }
+.boardcard__role {
+  padding: 2px 8px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  text-transform: capitalize;
+}
+.boardcard__role--owner { color: var(--accent-text); border-color: var(--accent-line); background: var(--accent-wash); }
+
+.boardcard__title {
+  font-family: var(--display);
+  font-size: 21px;
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.boardcard__preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 8px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-2);
+  background: var(--surface-2);
+}
+.boardcard__lane { display: flex; flex-direction: column; gap: 4px; }
+.boardcard__lane i {
+  display: block;
+  height: 12px;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--lane, var(--accent)) 11%, var(--surface-3));
+  transition: background var(--t-base) var(--ease);
+}
+.boardcard__lane i:nth-child(2) { width: 82%; }
+.boardcard__lane i:nth-child(3) { width: 64%; }
+
+.boardcard__foot { display: flex; align-items: center; gap: 8px; margin-top: auto; }
+.boardcard__meta { margin-right: auto; color: var(--ink-3); font-size: var(--t-xs); }
+.boardcard__people { display: flex; }
+.boardcard__people .avatar { margin-left: -5px; box-shadow: 0 0 0 2px var(--surface-1); }
+.boardcard__people .avatar:first-child { margin-left: 0; }
+.boardcard__more {
+  display: grid;
+  place-content: center;
+  width: 22px;
+  height: 22px;
+  margin-left: -4px;
+  border-radius: 50%;
+  background: var(--surface-3);
+  color: var(--ink-2);
+  font-size: 9px;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px var(--surface-1);
+}
+.boardcard__go {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--lane-wash, var(--accent-wash));
+  color: var(--lane, var(--accent-text));
+  opacity: 0;
+  transform: translate(-4px, 4px);
+  transition: opacity var(--t-base) var(--ease), transform var(--t-base) var(--ease);
+}
+/* The go badge sits where the people row ends; reserve its space. */
+.boardcard__foot { padding-right: 34px; }
 
 .empty {
-  padding: 44px;
-  border: 1px dashed var(--line);
-  border-radius: var(--r-3);
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding: 48px 24px;
+  border: 1.5px dashed var(--line-strong);
+  border-radius: var(--r-4);
+  background: color-mix(in srgb, var(--surface-1) 44%, transparent);
   color: var(--ink-3);
   text-align: center;
 }
+.empty__mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: var(--r-3);
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
+.empty h3 { color: var(--ink); }
+.empty p { max-width: 44ch; font-size: var(--t-sm); }
+
+.dash__foot {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: clamp(40px, 6vw, 72px);
+  padding-top: 18px;
+  border-top: 1px solid var(--line-soft);
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+}
+.dash__foot-dot { width: 3px; height: 3px; border-radius: 50%; background: var(--line-strong); }
 
 /* ------------------------------------------------------------------ board */
 
-/* `100dvh`, not `100%`. The board is a full-height app shell, and on Android
-   the viewport grows and shrinks as the URL bar collapses and expands. A `100%`
-   or `100vh` shell is pinned to the *largest* viewport, so the bottom of the
-   board ends up underneath the browser chrome and the page scrolls when it
-   should not. `dvh` tracks the visible viewport exactly. */
 .board-shell {
   display: flex;
   flex-direction: column;
   height: 100dvh;
-  /* Room for a notch, a camera cutout, and the Android gesture bar. Without
-     this the last column's composer sits under the home indicator. */
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
 
-/* Centred loading and fatal states. This must sit after .board-shell: both are
-   single-class selectors, so source order breaks the tie, and .board-shell's
-   `display: flex` was beating the `display: grid` this rule used to declare —
-   which silently disabled place-content/justify-items and pinned the skeleton
-   and the error panel to the top-left instead of the middle. Flex rather than
-   grid, so that .skel keeping width:100% resolves against the viewport and
-   cannot push a track wider than a phone. */
 .board-shell--center {
   display: flex;
   flex-direction: column;
@@ -762,162 +1105,87 @@ label input, label textarea { margin-top: 5px; }
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 11px 20px;
+  padding: 11px 18px;
   border-bottom: 1px solid var(--line);
-  background: var(--surface-1);
+  background: color-mix(in srgb, var(--surface-1) 88%, transparent);
+  backdrop-filter: blur(14px);
+  z-index: 15;
 }
-.topbar__left { min-width: 0; }
+.topbar__left { display: flex; align-items: center; gap: 10px; min-width: 0; flex: 1; }
+.topbar__back {
+  width: 34px;
+  height: 34px;
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+  color: var(--ink-2);
+}
+.topbar__back:hover { color: var(--ink); }
+.topbar__mark { display: grid; place-items: center; }
+.topbar__titles { min-width: 0; }
 .topbar__title {
+  display: flex;
+  min-width: 0;
+  font-size: clamp(18px, 2.1vw, 23px);
+  letter-spacing: -0.02em;
+}
+.topbar__title-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  max-width: 100%;
+  padding: 3px 7px;
+  margin-left: -7px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: none;
+  font: inherit;
+  font-family: var(--display);
+  font-weight: 600;
+  letter-spacing: inherit;
+  color: var(--ink);
+  cursor: text;
   overflow: hidden;
-  font-size: var(--t-lg);
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+.topbar__title-button:disabled { cursor: default; }
+.topbar__title-button:not(:disabled):hover { background: var(--surface-2); }
+.topbar__title-pencil { opacity: 0; color: var(--ink-3); transition: opacity var(--t-fast) var(--ease); }
+.topbar__title-button:hover .topbar__title-pencil { opacity: 1; }
+.topbar__title-input {
+  width: min(420px, 56vw);
+  min-height: 36px;
+  font-family: var(--display);
+  font-size: clamp(18px, 2.1vw, 23px);
+  font-weight: 600;
 }
 .topbar__sub {
-  overflow: hidden;
+  max-width: 60ch;
   margin: 2px 0 0;
+  overflow: hidden;
   color: var(--ink-3);
   font-size: var(--t-xs);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+.topbar__sub--meta { color: var(--ink-3); }
 .topbar__right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+.topbar__actions { display: flex; align-items: center; gap: 6px; }
 
-/* ---------------------------------------------------------------- filterbar */
-
-.filterbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 20px;
-  border-bottom: 1px solid var(--line-soft);
-  background: var(--surface-1);
-}
-
-.filterbar__search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  min-width: 220px;
-  max-width: 320px;
-  flex: 1;
-}
-
-.filterbar__search-icon {
-  position: absolute;
-  left: 9px;
-  color: var(--ink-3);
-  pointer-events: none;
-}
-
-.filterbar__input {
-  width: 100%;
-  padding: 5px 28px 5px 28px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--ink);
-  font-family: var(--font);
-  font-size: var(--t-xs);
-  outline: none;
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease);
-}
-
-.filterbar__input:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 2px var(--accent-wash);
-}
-
-.filterbar__clear-search {
-  position: absolute;
-  right: 6px;
-  padding: 2px;
-  color: var(--ink-3);
-}
-.filterbar__clear-search:hover { color: var(--ink); }
-
-.filterbar__filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px;
-}
-
-.filterbar__group {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-}
-
-.filterbar__label {
-  color: var(--ink-3);
-  font-size: var(--t-xs);
-  margin-right: 2px;
-}
-
-.filterchip {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 8px;
-  border: 1px solid var(--line);
-  border-radius: var(--r-pill);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-family: var(--font);
-  font-size: var(--t-xs);
-  cursor: pointer;
-  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
-}
-
-.filterchip:hover {
-  background: var(--surface-3);
-  border-color: var(--line-strong);
-  color: var(--ink);
-}
-
-.filterchip--active {
-  background: var(--accent-wash);
-  border-color: var(--accent-line);
-  color: var(--accent-text);
-  font-weight: 500;
-}
-
-.filterbar__actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.filterbar__count {
-  color: var(--ink-3);
-  font-size: var(--t-xs);
-  font-variant-numeric: tabular-nums;
-}
-
-.filterbar__reset {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 2px 7px;
-  font-size: var(--t-xs);
-  color: var(--ink-2);
-}
-.filterbar__reset:hover { color: var(--danger); }
-
-.presence { display: flex; align-items: center; padding-left: 4px; }
+.presence { display: flex; align-items: center; gap: 6px; padding-left: 2px; }
 .presence__dot {
   width: 7px;
   height: 7px;
-  margin-right: 5px;
   border-radius: 50%;
   background: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-wash);
 }
 .presence__dot--alone { background: var(--ink-3); box-shadow: none; }
-.presence__label { margin-left: 7px; color: var(--ink-3); font-size: var(--t-xs); white-space: nowrap; }
+.presence__avatars { display: flex; }
+.presence__avatars .avatar { margin-left: -7px; box-shadow: 0 0 0 2px var(--surface-1); }
+.presence__avatars .avatar:first-child { margin-left: 0; }
+.presence__label { margin-left: 3px; color: var(--ink-3); font-size: var(--t-xs); white-space: nowrap; }
 
 .avatar {
   display: inline-grid;
@@ -931,173 +1199,281 @@ label input, label textarea { margin-top: 5px; }
 }
 .avatar img { display: block; border-radius: 50%; object-fit: cover; }
 
-/* The board is a horizontally paged surface. Three things have to be true for
-   it to feel native under a thumb, and each one was a bug before:
+/* --------------------------------------------------------------- filterbar */
 
-   1. overscroll-behavior-x: contain — without it, a flick that reaches the end
-      of the columns is claimed by Chrome as an overscroll *navigation*, and it
-      fires a history Back. On a Pixel 7 viewport that reliably threw the user
-      off the board mid-gesture and destroyed their place. `contain` keeps the
-      leftover scroll inside the board.
-   2. scroll-snap — a card left half a column past the viewport edge reads as a
-      rendering fault. Snapping makes each swipe resolve to exactly one column.
-   3. touch-action: pan-x — the board pans horizontally; the columns inside it
-      pan vertically. Stating it stops the browser guessing, and `manipulation`
-      on the cards removes the 300ms double-tap-zoom delay without disabling
-      the drag, which is handled by a long-press sensor rather than by
-      cancelling the gesture. */
+.filterbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px clamp(12px, 2vw, 18px);
+  border-bottom: 1px solid var(--line-soft);
+  background: color-mix(in srgb, var(--surface-1) 74%, transparent);
+  backdrop-filter: blur(10px);
+}
+.filterbar__search {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-width: 220px;
+  max-width: 360px;
+  flex: 1 1 240px;
+}
+.filterbar__search-icon { position: absolute; left: 12px; color: var(--ink-3); pointer-events: none; }
+.filterbar__input {
+  width: 100%;
+  min-height: 36px;
+  padding: 6px 34px 6px 34px;
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  font-size: var(--t-sm);
+}
+.filterbar__kbd {
+  position: absolute;
+  right: 10px;
+  display: grid;
+  place-content: center;
+  width: 19px;
+  height: 19px;
+  border: 1px solid var(--line);
+  border-radius: 5px;
+  background: var(--surface-1);
+  color: var(--ink-3);
+  font-family: var(--mono);
+  font-size: 10px;
+  pointer-events: none;
+}
+.filterbar__input:not(:placeholder-shown) ~ .filterbar__kbd { display: none; }
+.filterbar__clear-search { position: absolute; right: 6px; width: 24px; height: 24px; color: var(--ink-3); }
+.filterbar__clear-search:hover { color: var(--ink); }
+
+.filterbar__toggle {
+  display: none;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  cursor: pointer;
+}
+.filterbar__toggle--on { border-color: var(--accent-line); background: var(--accent-wash); color: var(--accent-text); }
+.filterbar__badge {
+  display: grid;
+  place-content: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font-size: 9px;
+  font-weight: 700;
+}
+
+.filterbar__filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-left: auto; }
+.filterbar__group { display: flex; align-items: center; gap: 5px; }
+.filterbar__label {
+  margin-right: 2px;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.filterchip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-pill);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-size: var(--t-xs);
+  cursor: pointer;
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.filterchip:hover { background: var(--surface-3); border-color: var(--line-strong); color: var(--ink); }
+.filterchip:active { transform: scale(0.96); }
+.filterchip--active {
+  background: var(--accent-wash);
+  border-color: var(--accent-line);
+  color: var(--accent-text);
+  font-weight: 600;
+}
+.filterbar__actions { display: flex; align-items: center; gap: 8px; }
+.filterbar__count { color: var(--ink-3); font-size: var(--t-xs); font-variant-numeric: tabular-nums; }
+.filterbar__reset { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; font-size: var(--t-xs); color: var(--ink-2); }
+.filterbar__reset:hover { color: var(--danger); }
+
+/* ----------------------------------------------------------------- board */
+
 .board {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
+  gap: 16px;
   flex: 1;
   min-height: 0;
-  padding: 16px 20px 24px;
+  padding: 18px clamp(12px, 2.4vw, 24px) 26px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   overscroll-behavior-y: none;
   scroll-padding: 20px;
   scroll-snap-type: x proximity;
-  /* Deliberately NOT `touch-action: pan-x`. It is tempting to declare the
-     board's axis so the browser "stops guessing", but `pan-x` also forbids
-     vertical panning, and the columns are scroll containers inside this one --
-     so any touch that began on a card was unable to scroll its own column.
-     Measured: a swipe up inside a column moved nothing while the same swipe
-     over the composer worked. `auto` lets the browser resolve the gesture
-     against the actual scroller under the finger, which is the correct
-     behaviour and the reason the cards only need `manipulation`. */
+  background-image: radial-gradient(var(--dot) 1px, transparent 1px);
+  background-size: 24px 24px;
+  background-position: 0 0;
 }
 
-/* A lane, not a card. The column used to be a bordered, rounded, filled box
-   holding bordered, rounded, filled boxes — the same object drawn twice at two
-   scales, which is the loudest "assembled rather than designed" signal on the
-   board. Structure now comes from the header rule below and from the cards
-   themselves; the lane is the space they share, not a frame around them. */
+/* A lane, not a card. The column is the space its cards share; the header and
+   the faint lane tint do the structural work instead of another frame. */
 .column {
   display: flex;
   flex-direction: column;
-  width: 276px;
-  /* Cap the column so a long list scrolls inside it instead of turning the
-     whole board into one long page. Without a bounded height the "add card"
-     composer at the bottom of a 40-card list is a full screen of scrolling
-     away on a phone. */
+  width: 292px;
   max-height: 100%;
   flex-shrink: 0;
   scroll-snap-align: start;
 }
 
 .column__head {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 7px;
-  /* 16px so the header text lands on the same axis as the card text below it:
-     body padding 9 + card border 1 + card padding 11 = 21, and the title sits
-     5px inside this padding. Text aligns to text, not to edges. */
-  padding: 8px 8px 8px 16px;
+  gap: 5px;
+  padding: 4px 5px 9px 8px;
   border-bottom: 1px solid var(--line-soft);
 }
-.column__drag-handle {
-  cursor: grab;
-  color: var(--ink-3);
-  padding: 2px;
-  border-radius: var(--r-1);
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.column__handle {
+  display: inline-grid;
+  place-content: center;
+  width: 26px;
+  height: 26px;
   flex-shrink: 0;
-  transition: color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  border: none;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink-3);
+  cursor: grab;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
 }
-.column__drag-handle:hover {
-  color: var(--ink);
-  background: var(--surface-2);
-}
-.column__drag-handle:active {
-  cursor: grabbing;
-}
-.column--dragging {
-  opacity: 0.35;
-}
-.column--overlay {
-  border-radius: var(--r-3);
-  background: var(--surface-1);
-  border: 1px solid var(--accent-line);
-  box-shadow: var(--shadow-3);
-  padding: 10px 14px;
-  min-height: 100px;
-  pointer-events: none;
+.column__handle:hover { background: var(--surface-2); color: var(--ink); }
+.column__handle:active { cursor: grabbing; }
+.column__dot {
+  width: 8px;
+  height: 8px;
+  flex-shrink: 0;
+  border-radius: 3px;
+  background: var(--lane, var(--accent));
+  box-shadow: 0 0 0 3px var(--lane-wash, var(--accent-wash));
 }
 .column__title {
   flex: 1;
   min-width: 0;
-  padding: 3px 5px;
+  padding: 5px 6px;
   border: none;
   border-radius: var(--r-1);
   background: none;
-  font-size: var(--t-md);
+  font-family: var(--display);
+  font-size: 18px;
   font-weight: 600;
+  letter-spacing: -0.012em;
   text-align: left;
   cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   transition: background var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
 .column__title:hover { background: var(--surface-2); }
-.column__title:active { transform: scale(0.98); }
+.column__title:active { transform: scale(0.99); }
 .column__count {
-  padding: 0 3px;
-  color: var(--ink-3);
+  padding: 1px 8px;
+  border-radius: var(--r-pill);
+  background: var(--lane-wash, var(--surface-2));
+  color: var(--lane, var(--ink-3));
+  font-family: var(--font);
   font-size: var(--t-xs);
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.column__rename { font-size: var(--t-md); font-weight: 600; }
+.column__rename {
+  flex: 1;
+  min-height: 32px;
+  padding: 4px 7px;
+  font-family: var(--display);
+  font-size: 17px;
+  font-weight: 600;
+}
+.column__delete { opacity: 0; }
+.column:is(:hover, :focus-within) .column__delete { opacity: 1; }
+.column__quickadd { color: var(--ink-3); }
+.column__quickadd:disabled { display: none; }
+.column--dragging { opacity: 0.3; }
+.column--over .column__body { background: var(--lane-wash, var(--accent-wash)); }
+.column--overlay {
+  padding: 10px 14px;
+  min-height: 100px;
+  border: 1px solid var(--accent-line);
+  border-radius: var(--r-3);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+  pointer-events: none;
+}
+.column__meter {
+  position: absolute;
+  right: 8px;
+  bottom: -1px;
+  left: 8px;
+  height: 2px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+.column__meter span { display: block; height: 100%; border-radius: inherit; background: var(--lane, var(--accent)); transition: width var(--t-base) var(--ease); }
 
 .column__body {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  /* 1 1 auto: takes its natural height but gives up space first when the column
-     hits its cap, which is what makes the scroll below engage. The 72px floor
-     keeps a near-empty column from collapsing to a sliver. */
+  gap: 8px;
   flex: 1 1 auto;
-  min-height: 72px;
-  padding: 9px;
+  min-height: 96px;
+  padding: 9px 8px 12px;
   overflow-y: auto;
-  /* `clip`, not the default, and this one line is load-bearing.
-     `overflow-y: auto` alone does not leave the x axis alone: CSS coerces a
-     `visible` axis to `auto` whenever the other axis is scrollable, so the
-     computed value here was `overflow-x: auto`. That quietly turned every
-     column into a *horizontal* scroll container, and a scroll container claims
-     the pan even when it has nothing to scroll (measured: scrollWidth ==
-     clientWidth). The visible result was that swiping a card sideways — the one
-     place a thumb actually rests — panned nothing, while swiping the column
-     header, the gap, or the board padding panned fine. `hidden` does not fix
-     it because it also creates a scroll container; only `clip` clips without
-     scrolling. Unsupported browsers fall back to the old behaviour rather than
-     breaking. */
+  /* `clip` is coerced to `hidden` in current Chrome when the other axis is a
+     scroll container, so the body *is* a scroll container. `overscroll-behavior`
+     must therefore leave the horizontal axis chainable: `contain` on both axes
+     makes the body swallow a sideways swipe that has nowhere to go instead of
+     handing it to the board. Vertical still stays contained so pull-to-refresh
+     cannot reload the board. */
   overflow-x: clip;
-  /* Chained to the board: a flick that reaches the end of a column's scroll
-     hands off to the board instead of pulling the page down into
-     pull-to-refresh, which on Android reloads and loses the board. */
-  overscroll-behavior: contain;
+  overscroll-behavior-x: auto;
+  overscroll-behavior-y: contain;
   -webkit-overflow-scrolling: touch;
   border-radius: 0 0 var(--r-3) var(--r-3);
+  background: color-mix(in srgb, var(--surface-2) 52%, transparent);
   outline: 1.5px dashed transparent;
   outline-offset: -3px;
   transition: background var(--t-base) var(--ease), outline-color var(--t-base) var(--ease);
 }
-.column__body--over { background: var(--accent-wash); outline-color: var(--accent-text); }
-
+.column__body--over { background: var(--lane-wash, var(--accent-wash)); outline-color: var(--lane, var(--accent-text)); }
 .column__empty { margin: 8px 2px; color: var(--ink-3); font-size: var(--t-xs); }
 
-/* An empty column is the state every new board starts in, so it doubles as the
-   invitation: it names the drop target and offers the control that fills it. */
 .column__blank {
   display: grid;
-  gap: 8px;
+  gap: 7px;
   justify-items: start;
   margin: 2px 0 4px;
-  padding: 12px 10px;
-  border: 1px dashed var(--line);
+  padding: 13px 12px;
+  border: 1.5px dashed var(--line);
   border-radius: var(--r-2);
+  background: color-mix(in srgb, var(--surface-1) 52%, transparent);
 }
+.column__blank-icon { color: var(--lane, var(--ink-3)); }
 .column__blank-text { margin: 0; color: var(--ink-3); font-size: var(--t-xs); }
 .column__blank-cta {
   display: inline-flex;
@@ -1118,17 +1494,15 @@ label input, label textarea { margin-top: 5px; }
 .column__blank-cta:hover { background: var(--surface-2); color: var(--ink); }
 .column__blank-cta:active { transform: scale(0.97); }
 
-/* The armed state of a destructive action, inline in the column header. */
 .column__confirm { display: inline-flex; align-items: center; gap: 4px; }
-.btn--tiny { min-height: 28px; padding: 3px 9px; font-size: var(--t-xs); }
 
 .column__add {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 32px;
+  gap: 7px;
+  min-height: 36px;
   padding: 6px 9px;
-  border: none;
+  border: 1px dashed transparent;
   border-radius: var(--r-2);
   background: transparent;
   color: var(--ink-3);
@@ -1136,23 +1510,36 @@ label input, label textarea { margin-top: 5px; }
   text-align: left;
   cursor: pointer;
   transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease);
+    border-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
-.column__add:hover { background: var(--surface-2); color: var(--ink); }
+.column__add:hover { border-color: var(--line); background: color-mix(in srgb, var(--surface-1) 60%, transparent); color: var(--ink); }
 .column__add:active { transform: scale(0.985); }
 
-.composer { font-size: var(--t-md); }
+.composer-wrap { display: grid; gap: 7px; }
+.composer {
+  min-height: 72px;
+  border-color: var(--lane, var(--accent-line));
+  background: var(--surface-1);
+  font-size: var(--t-md);
+  box-shadow: 0 0 0 3px var(--accent-wash);
+}
+.composer-actions { display: flex; align-items: center; gap: 6px; }
 
 .addlist {
   display: flex;
   align-items: center;
-  gap: 6px;
-  min-height: 38px;
-  padding: 8px 14px;
-  border: 1px dashed var(--line);
+  justify-content: center;
+  gap: 8px;
+  width: 196px;
+  min-height: 88px;
+  flex-shrink: 0;
+  padding: 14px;
+  border: 1.5px dashed var(--line-strong);
   border-radius: var(--r-3);
-  background: transparent;
+  background: color-mix(in srgb, var(--surface-1) 50%, transparent);
   color: var(--ink-2);
+  font-size: var(--t-sm);
+  font-weight: 500;
   white-space: nowrap;
   cursor: pointer;
   transition: border-color var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
@@ -1160,31 +1547,27 @@ label input, label textarea { margin-top: 5px; }
 }
 .addlist:hover { border-color: var(--accent-text); background: var(--accent-wash); color: var(--accent-text); }
 .addlist:active { transform: scale(0.98); }
+.addlist__plus {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-1);
+  border: 1px solid var(--line);
+}
 
-/* The one authored moment on this surface: a board assembles the way it is
-   read — list by list, with the cards of each list following a beat behind it.
-   It turns the hard cut from skeleton to content into a sequence that explains
-   the structure at the moment the user arrives, and it is scoped to `.board`,
-   so the same entrance never repeats on the dashboard, the sheet or settings.
-
-   `.column` is a droppable and never a sortable, so nothing else writes its
-   `transform`. `.card` is the opposite case: the card carries an inline
-   `transform` from dnd-kit, and a CSS animation outranks an inline style in the
-   cascade, so keyframing `transform` here would pin a card at its entrance
-   offset for the whole animation and throw off every drag measurement made
-   inside that window. The independent `translate` property composes with
-   `transform` instead of competing with it. */
+/* The authored moment: a board assembles list by list, cards a beat behind. */
 .board .column {
   animation: column-rise var(--t-slow) var(--ease) backwards;
-  animation-delay: calc(var(--col, 0) * 65ms);
+  animation-delay: calc(var(--col, 0) * 60ms);
 }
 @keyframes column-rise {
   from { opacity: 0; transform: translateY(12px); }
 }
-
 .board .card {
   animation: card-rise var(--t-base) var(--ease) backwards;
-  animation-delay: calc(140ms + var(--col, 0) * 65ms + var(--i, 0) * 30ms);
+  animation-delay: calc(120ms + var(--col, 0) * 60ms + var(--i, 0) * 28ms);
 }
 @keyframes card-rise {
   from { opacity: 0; translate: 0 8px; }
@@ -1193,49 +1576,119 @@ label input, label textarea { margin-top: 5px; }
 /* -------------------------------------------------------------------- card */
 
 .card {
-  padding: 9px 11px;
+  position: relative;
+  padding: 12px 13px;
   border: 1px solid var(--line);
   border-radius: var(--r-2);
   background: var(--surface-1);
   box-shadow: var(--shadow-1);
   cursor: grab;
-  /* `manipulation` removes the browser's 300ms double-tap-zoom wait without
-     cancelling the gesture, so a long-press still reaches the drag sensor while
-     a plain tap stays a tap. `none` would have killed card scrolling outright. */
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease),
-    opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-base) var(--ease),
+    opacity var(--t-fast) var(--ease), transform var(--t-base) var(--ease);
 }
-.card:hover { border-color: var(--line-strong); box-shadow: var(--shadow-2); }
-/* A press has to be felt, not just seen. The card is also the board's main tap
-   target, so on touch this is the only signal that a finger landed before the
-   sheet animates in. */
-.card:active { transform: scale(0.985); border-color: var(--accent-line); }
-.card:active { cursor: grabbing; }
-.card--dragging { opacity: 0.32; }
+@media (hover: hover) and (pointer: fine) {
+  .card:hover {
+    border-color: var(--line-strong);
+    box-shadow: var(--shadow-2);
+    transform: translateY(-2px);
+  }
+  .card:hover .card__grab { opacity: 0.75; }
+  .card:hover .cardmenu__trigger { opacity: 1; }
+  .card:hover .card__open { opacity: 1; transform: translateX(0); }
+}
+.card:active { cursor: grabbing; transform: scale(0.992); border-color: var(--accent-line); }
+.card--dragging { opacity: 0.3; }
 .card--overlay {
+  width: 268px;
   cursor: grabbing;
   border-color: var(--accent-text);
   box-shadow: var(--shadow-3);
   transform: rotate(1.6deg);
 }
-.card--pending { opacity: 0.62; }
+.card--pending { opacity: 0.6; }
 .card--active-editing {
   border-color: var(--accent-line);
   box-shadow: 0 0 0 1px var(--accent-wash), var(--shadow-1);
 }
 
-.card__labels { display: flex; flex-wrap: wrap; gap: 4px; margin-bottom: 7px; }
+.card__grab {
+  position: absolute;
+  top: 12px;
+  right: 38px;
+  opacity: 0;
+  color: var(--ink-3);
+  pointer-events: none;
+  transition: opacity var(--t-fast) var(--ease);
+}
 
-/* Colour comes from a per-label token pair so both themes stay legible. */
+.cardmenu { position: absolute; top: 6px; right: 6px; z-index: 5; }
+.cardmenu__trigger {
+  display: grid;
+  place-content: center;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink-3);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity var(--t-fast) var(--ease), background var(--t-fast) var(--ease),
+    color var(--t-fast) var(--ease);
+}
+.cardmenu__trigger:hover, .cardmenu__trigger[aria-expanded="true"] { background: var(--surface-3); color: var(--ink); opacity: 1; }
+.cardmenu__panel {
+  position: absolute;
+  top: 32px;
+  right: 0;
+  width: 196px;
+  max-height: 260px;
+  overflow-y: auto;
+  padding: 5px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-3);
+  transform-origin: top right;
+  animation: menu-in var(--t-base) var(--ease);
+}
+.cardmenu__label {
+  padding: 8px 9px 3px;
+  color: var(--ink-3);
+  font-size: var(--t-2xs);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.cardmenu__item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: var(--r-1);
+  background: transparent;
+  color: var(--ink);
+  font-size: var(--t-sm);
+  text-align: left;
+  cursor: pointer;
+}
+.cardmenu__item .icon { color: var(--ink-3); }
+.cardmenu__item:hover { background: var(--surface-2); }
+.cardmenu__item:active { transform: scale(0.98); }
+
+.card__labels { display: flex; flex-wrap: wrap; gap: 4px; padding-right: 24px; margin-bottom: 8px; }
+
 .label {
   padding: 2px 7px;
-  border-radius: var(--r-1);
+  border-radius: 5px;
   background: var(--lab-bg, var(--labbg-misc));
   color: var(--lab, var(--lab-misc));
   font-size: var(--t-2xs);
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.03em;
 }
 .label--removable {
@@ -1245,25 +1698,24 @@ label input, label textarea { margin-top: 5px; }
   cursor: pointer;
   transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
-.label--removable:hover {
-  opacity: 0.82;
-  transform: scale(0.97);
-}
-.label__remove {
-  opacity: 0.7;
-}
-.label--removable:hover .label__remove {
-  opacity: 1;
-}
+.label--removable:hover { opacity: 0.82; transform: scale(0.97); }
+.label__remove { opacity: 0.7; }
+.label--removable:hover .label__remove { opacity: 1; }
 
-.card__title { font-size: var(--t-md); line-height: 1.38; overflow-wrap: anywhere; }
+.card__title {
+  padding-right: 18px;
+  font-size: var(--t-md);
+  font-weight: 550;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
 .card__excerpt {
   display: -webkit-box;
   margin: 5px 0 0;
   overflow: hidden;
   color: var(--ink-3);
   font-size: var(--t-xs);
-  line-height: 1.4;
+  line-height: 1.45;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
 }
@@ -1272,19 +1724,13 @@ label input, label textarea { margin-top: 5px; }
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-top: 9px;
+  margin-top: 10px;
 }
 .card__foot:empty { display: none; }
 .card__foot-left { display: flex; align-items: center; gap: 6px; }
 .card__foot-right { display: flex; align-items: center; gap: 5px; }
 
-.card__active-editors {
-  display: inline-flex;
-  align-items: center;
-  gap: 3px;
-  position: relative;
-}
-
+.card__active-editors { display: inline-flex; align-items: center; gap: 3px; position: relative; }
 .card__active-pulse {
   width: 6px;
   height: 6px;
@@ -1293,7 +1739,6 @@ label input, label textarea { margin-top: 5px; }
   box-shadow: 0 0 0 2px var(--accent-wash);
   animation: pulse-dot 1.8s ease-in-out infinite;
 }
-
 @keyframes pulse-dot {
   0%, 100% { opacity: 1; transform: scale(1); }
   50% { opacity: 0.45; transform: scale(0.85); }
@@ -1303,18 +1748,15 @@ label input, label textarea { margin-top: 5px; }
   display: inline-flex;
   align-items: center;
   gap: 3px;
-  padding: 1px 5px;
-  border-radius: var(--r-1);
+  padding: 2px 6px;
+  border-radius: 5px;
   background: var(--surface-2);
   color: var(--ink-3);
   font-size: var(--t-2xs);
-  font-weight: 500;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.card__tasks--done {
-  background: var(--accent-wash);
-  color: var(--accent-text);
-}
+.card__tasks--done { background: var(--accent-wash); color: var(--accent-text); }
 
 .due {
   display: inline-flex;
@@ -1328,10 +1770,18 @@ label input, label textarea { margin-top: 5px; }
 .due--today { color: var(--warn); font-weight: 600; }
 .due--late { color: var(--danger); font-weight: 600; }
 
+.card__open {
+  display: grid;
+  place-items: center;
+  color: var(--ink-3);
+  opacity: 0;
+  transform: translateX(-3px);
+  transition: opacity var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
+}
+.card__open .icon { transform: rotate(-90deg); }
+
 /* ------------------------------------------------------------------ panels */
 
-/* The scrim is a real <button> so it is reachable and dismissible by keyboard,
-   but it must never show the default button chrome. */
 .scrim {
   position: fixed;
   inset: 0;
@@ -1339,10 +1789,10 @@ label input, label textarea { margin-top: 5px; }
   padding: 0;
   border: none;
   background: var(--scrim);
+  backdrop-filter: blur(2px);
   cursor: default;
   animation: fade var(--t-base) var(--ease);
 }
-
 @keyframes fade { from { opacity: 0; } }
 
 .sheet {
@@ -1353,184 +1803,141 @@ label input, label textarea { margin-top: 5px; }
   z-index: 21;
   display: flex;
   flex-direction: column;
-  width: min(520px, 96vw);
+  width: min(560px, 100vw);
   border-left: 1px solid var(--line);
   background: var(--surface-1);
   box-shadow: var(--shadow-3);
   animation: slide-in var(--t-slow) var(--ease);
-  /* Keep the sheet's own scroll clear of the notch and the Android gesture bar.
-     A fixed overlay ignores the document's safe-area padding, so it has to
-     reserve the space itself or the last comment sits under the home bar. */
   padding-top: env(safe-area-inset-top, 0px);
   padding-bottom: env(safe-area-inset-bottom, 0px);
 }
-.sheet--narrow { width: min(400px, 96vw); }
+.sheet--narrow { width: min(420px, 100vw); }
+.sheet__handle { display: none; }
 
 @keyframes slide-in {
-  from { opacity: 0; transform: translateX(20px); }
+  from { opacity: 0; transform: translateX(26px); }
 }
 
 .sheet__head {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  padding: 14px 16px;
+  display: grid;
+  gap: 8px;
+  padding: 16px 18px 13px;
   border-bottom: 1px solid var(--line);
+  background: color-mix(in srgb, var(--surface-1) 92%, transparent);
 }
-.sheet__head h2 { display: flex; align-items: center; gap: 8px; flex: 1; font-size: var(--t-lg); }
-.sheet__title { flex: 1; min-width: 0; border: none; background: none; padding: 3px 4px; font-size: var(--t-lg); font-weight: 600; }
+.sheet__headtop { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sheet__head h2 { display: flex; align-items: center; gap: 8px; font-size: var(--t-lg); }
+.sheet__crumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--ink-3);
+  font-size: var(--t-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+.sheet__lanedot { width: 7px; height: 7px; border-radius: 2px; background: var(--lane, var(--accent)); box-shadow: 0 0 0 2px var(--lane-wash, var(--accent-wash)); }
+.sheet__close { width: 32px; height: 32px; border: 1px solid var(--line); }
+.sheet__title {
+  min-height: 44px;
+  padding: 4px 6px;
+  margin-left: -6px;
+  border: 1px solid transparent;
+  background: transparent;
+  font-family: var(--display);
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.022em;
+  line-height: 1.2;
+}
+.sheet__title:hover { border-color: var(--line); }
+.sheet__title:focus { border-color: var(--accent-text); background: var(--surface-2); }
 
 .sheet__body {
   display: grid;
   align-content: start;
-  gap: 18px;
+  gap: 20px;
   flex: 1;
-  padding: 16px;
+  padding: 18px;
   overflow-y: auto;
 }
-.sheet__desc { min-height: 88px; }
+.sheet__desc { min-height: 96px; }
 .sheet__desc-wrap { display: grid; gap: 6px; }
-.sheet__label { font-size: var(--t-xs); color: var(--ink-3); font-weight: 500; }
+.sheet__label { color: var(--ink-3); font-size: var(--t-xs); font-weight: 600; letter-spacing: 0.05em; text-transform: uppercase; }
 
-/* ------------------------------------------------------------- checklists */
+/* -------------------------------------------------------------- checklists */
 
 .checklist-block {
-  background: var(--surface-2);
-  border: 1px solid var(--line-soft);
-  border-radius: var(--r-2);
-  padding: 12px 14px;
   display: grid;
   gap: 10px;
+  padding: 13px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--r-2);
+  background: var(--surface-2);
 }
-
-.checklist-block__head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.checklist-block__title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  font-size: var(--t-xs);
-  font-weight: 600;
-  color: var(--ink-2);
-}
-
-.checklist-block__pct {
-  font-size: var(--t-xs);
-  color: var(--accent-text);
-  font-variant-numeric: tabular-nums;
-  font-weight: 600;
-}
-
-.checklist-block__bar {
-  height: 4px;
-  border-radius: var(--r-pill);
-  background: var(--surface-3);
-  overflow: hidden;
-}
-
-.checklist-block__fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: var(--r-pill);
-  transition: width var(--t-base) var(--ease);
-}
-
-.checklist {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-}
-
+.checklist-block__head { display: flex; align-items: center; justify-content: space-between; }
+.checklist-block__title { display: inline-flex; align-items: center; gap: 6px; color: var(--ink-2); font-size: var(--t-xs); font-weight: 600; }
+.checklist-block__pct { color: var(--accent-text); font-size: var(--t-xs); font-weight: 700; font-variant-numeric: tabular-nums; }
+.checklist-block__bar { height: 5px; overflow: hidden; border-radius: var(--r-pill); background: var(--surface-3); }
+.checklist-block__fill { height: 100%; border-radius: var(--r-pill); background: var(--accent); transition: width var(--t-base) var(--ease); }
+.checklist { display: flex; flex-direction: column; gap: 5px; }
 .checklist__item {
   display: flex;
   align-items: flex-start;
-  gap: 8px;
+  gap: 9px;
+  padding: 4px 0;
   font-size: var(--t-sm);
   cursor: pointer;
   user-select: none;
-  padding: 3px 0;
   transition: opacity var(--t-fast) var(--ease);
 }
-
-.checklist__item:hover {
-  opacity: 0.85;
-}
-
-.checklist__item--done .checklist__text {
-  color: var(--ink-3);
-  text-decoration: line-through;
-}
-
-.checklist__checkbox {
-  margin-top: 3px;
-  accent-color: var(--accent);
-  cursor: pointer;
-}
-
-.checklist__text {
-  flex: 1;
-  min-width: 0;
-  line-height: 1.4;
-  word-break: break-word;
-}
-
-.checklist__add {
-  margin-top: 2px;
-}
-
+.checklist__item:hover { opacity: 0.85; }
+.checklist__item--done .checklist__text { color: var(--ink-3); text-decoration: line-through; }
+.checklist__checkbox { width: 16px; height: 16px; min-height: 0; margin-top: 2px; padding: 0; accent-color: var(--accent); cursor: pointer; }
+.checklist__text { flex: 1; min-width: 0; line-height: 1.45; word-break: break-word; }
+.checklist__add { margin-top: 2px; }
 .checklist__input {
   width: 100%;
-  padding: 6px 10px;
-  font-size: var(--t-xs);
-  font-family: var(--font);
+  padding: 7px 10px;
   border: 1px dashed var(--line);
   border-radius: var(--r-1);
   background: transparent;
   color: var(--ink);
-  outline: none;
-  transition: border-color var(--t-fast) var(--ease), background var(--t-fast) var(--ease);
+  font-size: var(--t-xs);
 }
+.checklist__input:focus { border-style: solid; border-color: var(--accent); background: var(--surface-1); }
 
-.checklist__input:focus {
-  border-color: var(--accent);
-  border-style: solid;
-  background: var(--surface-1);
-}
-
-.meta { display: grid; grid-template-columns: 84px 1fr; align-items: center; gap: 9px 11px; margin: 0; }
-.meta dt { color: var(--ink-3); font-size: var(--t-xs); }
-.meta dd { margin: 0; }
+.meta { display: grid; grid-template-columns: 78px minmax(0, 1fr); align-items: center; gap: 11px 12px; margin: 0; }
+.meta dt { color: var(--ink-3); font-size: var(--t-xs); font-weight: 500; }
+.meta dd { margin: 0; min-width: 0; }
 .meta__labels { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
-.meta__addlabel { width: 96px; min-height: 28px; font-size: var(--t-xs); }
+.meta__addlabel { width: 104px; min-height: 30px; font-size: var(--t-xs); }
 
-.comments h3 { display: flex; align-items: center; gap: 6px; margin-bottom: 9px; font-size: var(--t-md); color: var(--ink-2); }
-
-.comment { display: flex; gap: 9px; padding: 10px 0; border-top: 1px solid var(--line-soft); }
+.comments h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 8px; color: var(--ink-2); font-family: var(--font); font-size: var(--t-md); font-weight: 600; }
+.comment { display: flex; gap: 10px; padding: 11px 0; border-top: 1px solid var(--line-soft); }
 .comment__meta { color: var(--ink-3); font-size: var(--t-xs); }
 .comment__body { margin: 2px 0 0; font-size: var(--t-md); white-space: pre-wrap; overflow-wrap: anywhere; }
-.comment__composer { display: grid; justify-items: end; gap: 7px; }
+.comment__composer { display: grid; justify-items: end; gap: 8px; }
 
 .people { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.people li { display: flex; align-items: center; gap: 9px; padding: 6px 0; }
-.people__who { flex: 1; font-size: var(--t-md); }
-.people select { width: auto; min-height: 28px; font-size: var(--t-xs); }
+.people li { display: flex; align-items: center; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.people li:last-child { border-bottom: 0; }
+.people__who { flex: 1; min-width: 0; font-size: var(--t-md); }
+.people__who strong { font-weight: 600; }
+.people select { width: auto; min-height: 30px; font-size: var(--t-xs); }
 
-.invite {
-  display: grid;
-  grid-template-columns: 1fr auto auto;
-  gap: 7px;
-  padding-top: 14px;
-  border-top: 1px solid var(--line-soft);
-}
+.invite { display: grid; grid-template-columns: 1fr auto auto; gap: 7px; padding-top: 16px; border-top: 1px solid var(--line-soft); }
 .invite select { width: auto; }
+@media (max-width: 520px) {
+  .invite { grid-template-columns: 1fr 1fr; }
+  .invite input { grid-column: 1 / -1; }
+}
 
 .feed { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.feed li { display: grid; grid-template-columns: 12px 1fr auto; align-items: baseline; gap: 8px; padding: 6px 0; }
-.feed__dot { width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--line-strong); }
+.feed li { display: grid; grid-template-columns: 12px 1fr auto; align-items: baseline; gap: 9px; padding: 8px 0; border-bottom: 1px solid var(--line-soft); }
+.feed li:last-child { border-bottom: 0; }
+.feed__dot { width: 6px; height: 6px; margin-top: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px var(--accent-wash); }
 .feed p { font-size: var(--t-sm); }
 .feed time { color: var(--ink-3); font-size: var(--t-xs); white-space: nowrap; }
 
@@ -1538,121 +1945,105 @@ label input, label textarea { margin-top: 5px; }
 
 .toasts {
   position: fixed;
-  bottom: 20px;
   left: 50%;
-  z-index: 40;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+  z-index: 60;
   display: grid;
   gap: 8px;
+  width: min(430px, calc(100vw - 24px));
   transform: translateX(-50%);
 }
-
 .toast {
+  position: relative;
   display: flex;
   align-items: center;
-  gap: 9px;
-  padding: 9px 9px 9px 13px;
+  gap: 10px;
+  overflow: hidden;
+  padding: 10px 10px 10px 12px;
   border: 1px solid var(--line);
   border-radius: var(--r-3);
   background: var(--surface-1);
   box-shadow: var(--shadow-3);
   font-size: var(--t-sm);
-  animation: rise var(--t-base) var(--ease);
+  animation: toast-in var(--t-base) var(--ease-spring);
 }
-
-@keyframes rise {
-  from { opacity: 0; transform: translateY(8px); }
+@keyframes toast-in {
+  from { opacity: 0; transform: translateY(10px) scale(0.97); }
 }
-
-.toast--error { border-color: color-mix(in srgb, var(--danger) 46%, transparent); color: var(--danger); }
-.toast--info { color: var(--ink); }
-
-.toast__x {
+.toast__icon {
   display: grid;
   place-content: center;
-  width: 24px;
-  height: 24px;
-  margin-left: 2px;
-  border: none;
-  border-radius: var(--r-1);
-  background: none;
-  color: var(--ink-3);
-  cursor: pointer;
-  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease),
-    transform var(--t-fast) var(--ease);
+  width: 25px;
+  height: 25px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--accent-wash);
+  color: var(--accent-text);
 }
+.toast--error { border-color: color-mix(in srgb, var(--danger) 42%, transparent); }
+.toast--error .toast__icon { background: color-mix(in srgb, var(--danger) 14%, transparent); color: var(--danger); }
+.toast__text { flex: 1; }
+.toast__x { display: grid; place-content: center; width: 24px; height: 24px; border: none; border-radius: var(--r-1); background: none; color: var(--ink-3); cursor: pointer; }
 .toast__x:hover { background: var(--surface-2); color: var(--ink); }
-.toast__x:active { transform: scale(0.92); }
-
-/* ------------------------------------------------------------- responsive */
-
-/* Touch targets, sized for thumbs only.
-   Measured on a Pixel 7 and a 360px budget Android: 28px icon buttons, 26px
-   column titles, 32px ghost buttons and a 24px toast dismiss — every one of them
-   below the 44px minimum, and the 28px trash button sat directly beside a card
-   that opens a sheet. Dense 28px controls are correct on a pointer device,
-   where the cursor provides precision, so this is scoped to `pointer: coarse`
-   rather than to a width: a large desktop window with a touchscreen keeps its
-   density, and a narrow phone gets real targets. */
-@media (pointer: coarse) {
-  .iconbtn { width: 44px; height: 44px; }
-  .ghostbtn { min-height: 44px; padding: 8px 14px; }
-  .btn { min-height: 44px; }
-  /* The header is already 44px tall because the trash button beside it is, so
-     growing the title to match costs the column no vertical space. */
-  .column__title { min-height: 44px; }
-  /* A card is the app's main touch target -- tapping one is the only way to
-     reach its description, labels, due date and comments -- and 39px was the
-     shortest of the three remaining offenders. */
-  .card { min-height: 44px; }
-  .column__add { min-height: 44px; }
-  .column__blank-cta { min-height: 44px; }
-  .toast__x { width: 44px; height: 44px; }
-  .addlist { min-height: 44px; }
-  input, textarea, select { min-height: 44px; font-size: var(--t-lg); }
-  /* 16px is not cosmetic: anything smaller makes iOS Safari zoom the viewport
-     on focus, which then leaves the sheet scrolled sideways. */
+.toast__timer {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--accent);
+  transform-origin: left;
+  animation: toast-timer 4.2s linear forwards;
 }
+.toast--error .toast__timer { background: var(--danger); }
+@keyframes toast-timer { to { transform: scaleX(0); } }
 
-@media (max-width: 720px) {
-  .topbar { flex-wrap: wrap; padding: 10px 14px; padding-top: max(10px, env(safe-area-inset-top, 0px)); }
-  .topbar__left { flex: 1 1 100%; }
-  .topbar__right { flex: 1 1 100%; flex-wrap: wrap; }
+/* ------------------------------------------------------------------- dock */
 
-  /* A fixed 276px column on a 360px screen leaves 84px of dead space and no
-     hint that another column exists. Sizing to the viewport keeps the snap
-     points predictable and shows a sliver of the next column. */
-  .board {
-    padding: 12px 14px 20px;
-    scroll-padding: 14px;
-    gap: 10px;
+.lanedock { display: none; }
+
+@media (max-width: 760px) {
+  .lanedock {
+    display: block;
+    padding: 7px 10px 8px;
+    border-top: 1px solid var(--line);
+    background: color-mix(in srgb, var(--surface-1) 92%, transparent);
+    backdrop-filter: blur(16px);
   }
-  .column { width: min(276px, 82vw); }
-
-  .dash { padding: 28px 16px 64px; }
-  .dash__new { flex-wrap: wrap; }
-  .dash__new .btn { width: 100%; }
-  .sheet, .sheet--narrow { width: 100%; border-left: none; }
-  .meta { grid-template-columns: 72px 1fr; }
+  .lanedock__scroll { display: flex; gap: 6px; overflow-x: auto; scrollbar-width: none; }
+  .lanedock__scroll::-webkit-scrollbar { display: none; }
+  .lanedock__item {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    flex-shrink: 0;
+    min-height: 36px;
+    padding: 0 12px;
+    border: 1px solid transparent;
+    border-radius: var(--r-pill);
+    background: transparent;
+    color: var(--ink-2);
+    font-size: var(--t-xs);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+  .lanedock__item.is-active {
+    border-color: color-mix(in srgb, var(--lane, var(--accent)) 34%, transparent);
+    background: var(--lane-wash, var(--accent-wash));
+    color: var(--lane, var(--accent-text));
+  }
+  .lanedock__dot { width: 7px; height: 7px; border-radius: 2px; background: var(--lane, var(--accent)); }
 }
 
-/* Deliberately no vertical-stack fallback below this point.
-
-   Stacking the columns on a narrow phone was tried and reverted. It makes each
-   list more legible, but it is the wrong trade for this product: the whole point
-   of a board is moving a card sideways into the next list, and a stacked layout
-   turns that gesture into a long scroll while hiding the neighbouring column
-   that says where the card can go. Horizontal paging with snap is what Trello
-   and Notion do on a phone, and it keeps one layout mode to reason about. */
-
-/* --------------------------------------------------------------- avatar menu */
+/* ---------------------------------------------------------------- avatar menu */
 
 .avmenu { position: relative; }
-
 .avmenu__trigger {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  min-height: 36px;
+  min-height: 38px;
   padding: 4px 10px 4px 4px;
   border: 1px solid var(--line);
   border-radius: var(--r-pill);
@@ -1660,56 +2051,40 @@ label input, label textarea { margin-top: 5px; }
   color: var(--ink);
   font-size: var(--t-sm);
   cursor: pointer;
-  transition: background var(--t-fast) var(--ease);
+  transition: background var(--t-fast) var(--ease), border-color var(--t-fast) var(--ease);
 }
-
 @media (hover: hover) and (pointer: fine) {
-  .avmenu__trigger:hover { background: var(--surface-3); }
+  .avmenu__trigger:hover { background: var(--surface-3); border-color: var(--line-strong); }
 }
-
-.avmenu__name {
-  max-width: 140px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
+.avmenu__name { max-width: 140px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avmenu__menu {
   position: absolute;
   top: calc(100% + 8px);
   right: 0;
   z-index: 40;
-  min-width: 232px;
+  min-width: 236px;
   padding: 6px;
-  background: var(--surface-1);
   border: 1px solid var(--line);
   border-radius: var(--r-3);
+  background: var(--surface-1);
   box-shadow: var(--shadow-3);
-  /* Anchored under the avatar and right-aligned to it, so it grows out of the
-     control that opened it rather than popping in from its own centre.
-     `scale` rather than `scale(0)`: a menu has shape even before it arrives,
-     and starting from nothing reads as a glitch rather than an opening. */
   transform-origin: top right;
   animation: menu-in var(--t-base) var(--ease);
 }
-
 @keyframes menu-in {
-  from { opacity: 0; transform: translateY(-4px) scale(0.97); }
+  from { opacity: 0; transform: translateY(-5px) scale(0.97); }
 }
-
 .avmenu__head {
   display: flex;
   align-items: center;
   gap: 10px;
-  padding: 8px 8px 10px;
+  padding: 8px 8px 11px;
   margin-bottom: 4px;
   border-bottom: 1px solid var(--line-soft);
 }
-
 .avmenu__ident { display: flex; flex-direction: column; min-width: 0; }
 .avmenu__ident strong { font-size: var(--t-md); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .avmenu__ident .muted { font-size: var(--t-xs); }
-
 .avmenu__item {
   display: flex;
   align-items: center;
@@ -1726,63 +2101,89 @@ label input, label textarea { margin-top: 5px; }
   transition: background-color var(--t-fast) var(--ease), transform var(--t-fast) var(--ease);
 }
 .avmenu__item:active { transform: scale(0.98); }
-
-/* Gated on a real pointer. On touch, `:hover` sticks after the tap that opened
-   the menu, which would leave the chosen row painted as if still selected. */
 @media (hover: hover) and (pointer: fine) {
   .avmenu__item:hover { background: var(--surface-2); }
 }
 
-/* ------------------------------------------------------------------ settings */
+/* ---------------------------------------------------------------- settings */
 
 .settings {
-  max-width: 680px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 28px 20px 80px;
+  padding: 28px clamp(16px, 3vw, 32px) 96px;
+}
+.settings__top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-bottom: 26px; }
+.settings__top h1 { margin: 8px 0 0; font-size: clamp(28px, 3.6vw, 38px); }
+
+.settings__layout {
+  display: grid;
+  grid-template-columns: 184px minmax(0, 1fr);
+  gap: 36px;
+  align-items: start;
+}
+.settings__nav {
+  position: sticky;
+  top: 22px;
   display: flex;
   flex-direction: column;
-  gap: 26px;
+  gap: 2px;
+  padding-top: 4px;
 }
-
-.settings__top { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
-.settings__top h1 { margin: 6px 0 0; }
+.settings__nav a {
+  padding: 8px 12px;
+  border-radius: var(--r-1);
+  color: var(--ink-2);
+  font-size: var(--t-sm);
+  text-decoration: none;
+  transition: background var(--t-fast) var(--ease), color var(--t-fast) var(--ease);
+}
+.settings__nav a:hover { background: var(--surface-2); color: var(--ink); }
+.settings__content { display: flex; flex-direction: column; gap: 28px; min-width: 0; }
 
 .settings__notice {
   margin: 0;
-  padding: 10px 13px;
+  padding: 11px 14px;
   border: 1px solid var(--line);
   border-radius: var(--r-2);
   background: var(--surface-2);
   font-size: var(--t-md);
-  /* Feedback that arrives rather than appears. The element is keyed on the
-     notice id, so each save remounts it and the acknowledgement replays. */
   animation: rise var(--t-base) var(--ease);
 }
 .settings__notice--error { border-color: var(--danger-fill); color: var(--danger); }
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 
-.settings__section { display: flex; flex-direction: column; gap: 10px; }
-.settings__sectionhead h2 { margin: 0; }
-.settings__sectionhead p { margin: 3px 0 0; font-size: var(--t-xs); }
-
+.settings__section { display: flex; flex-direction: column; gap: 11px; scroll-margin-top: 20px; }
+.settings__sectionhead { display: flex; align-items: flex-start; gap: 10px; }
+.settings__sectionhead h2 { font-family: var(--display); font-size: var(--t-xl); }
+.settings__sectionhead p { margin: 2px 0 0; font-size: var(--t-xs); }
+.settings__sectionicon {
+  display: grid;
+  place-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: var(--r-2);
+  background: var(--accent-wash);
+  color: var(--accent-text);
+}
 .settings__card {
   display: flex;
   flex-direction: column;
   gap: 16px;
-  padding: 18px;
-  background: var(--surface-1);
+  padding: 20px;
   border: 1px solid var(--line);
-  border-radius: var(--r-3);
+  border-radius: var(--r-4);
+  background: var(--surface-1);
+  box-shadow: var(--shadow-1);
 }
-
 .settings__avatar { display: flex; align-items: center; gap: 16px; }
 .settings__avataractions { display: flex; flex-direction: column; gap: 6px; }
 .settings__row { display: flex; gap: 8px; }
 .settings__tiny { font-size: var(--t-xs); }
-
 .settings__swatches { display: flex; gap: 9px; }
 .swatch {
-  width: 30px;
-  height: 30px;
+  width: 32px;
+  height: 32px;
   padding: 0;
   border: 2px solid transparent;
   border-radius: 50%;
@@ -1799,19 +2200,13 @@ label input, label textarea { margin-top: 5px; }
 .swatch:nth-child(3) { background: #c9bce6; }
 .swatch:nth-child(4) { background: #e6d9bc; }
 .swatch:nth-child(5) { background: #e6bcd0; }
-/* A ring around the chosen colour rather than a change to it: the selection has
-   to read as a mark, not as a hue difference the user has to compare against
-   the four they did not pick. The inner gap is the card the swatches sit on. */
-.swatch--on {
-  border-color: var(--ink);
-  box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 3px var(--line-strong);
-}
+.swatch--on { border-color: var(--ink); box-shadow: 0 0 0 2px var(--surface-1), 0 0 0 3px var(--line-strong); }
 
 .settings__avatarurl { display: flex; gap: 8px; }
 .settings__avatarurl input { flex: 1; }
 
 .settings__form { display: flex; flex-direction: column; gap: 13px; }
-.settings__form label { display: flex; flex-direction: column; gap: 6px; }
+.settings__form label { display: flex; flex-direction: column; gap: 6px; font-weight: 500; }
 .settings__actions { display: flex; justify-content: flex-end; margin-top: 2px; }
 
 .segmented {
@@ -1819,12 +2214,12 @@ label input, label textarea { margin-top: 5px; }
   align-self: flex-start;
   gap: 3px;
   padding: 3px;
-  background: var(--surface-2);
   border: 1px solid var(--line);
   border-radius: var(--r-2);
+  background: var(--surface-2);
 }
 .segmented__option {
-  padding: 7px 16px;
+  padding: 8px 18px;
   border: 0;
   border-radius: var(--r-1);
   background: transparent;
@@ -1835,15 +2230,6 @@ label input, label textarea { margin-top: 5px; }
     box-shadow var(--t-base) var(--ease), transform var(--t-fast) var(--ease);
 }
 .segmented__option:active { transform: scale(0.96); }
-
-/* The selected state is an accent tint rather than a surface swap. The surface
-   route only works when the two surfaces are different, and they were not:
-   light mode put a #ffffff option on a #ffffff track — 1.00:1, so choosing a
-   theme showed no visible answer — while dark put a #171615 option on a
-   #201e1c track, darker than its own track, which reads as pressed rather than
-   picked. Accent is what this UI already uses for "active" (the drop target,
-   the focused field), and the inset ring keeps the state legible without
-   depending on hue alone. */
 .segmented__option--on {
   background: var(--accent-wash);
   color: var(--accent-text);
@@ -1851,26 +2237,164 @@ label input, label textarea { margin-top: 5px; }
 }
 
 .settings__connections { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
-.settings__connection {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 11px 2px;
-  border-bottom: 1px solid var(--line-soft);
-}
+.settings__connection { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 2px; border-bottom: 1px solid var(--line-soft); }
 .settings__connection:last-child { border-bottom: 0; }
 .settings__connectionname { display: inline-flex; align-items: center; gap: 9px; font-size: var(--t-md); }
-.settings__dangertext { margin: 0; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.55; }
+.settings__dangertext { margin: 0; color: var(--ink-2); font-size: var(--t-sm); line-height: 1.6; }
 
-.pill--ok { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent-text); }
+/* ------------------------------------------------------------- responsive */
 
-@media (max-width: 560px) {
-  .settings { padding: 20px 14px 64px; }
+/* Touch targets, sized for thumbs only. A large desktop with a touchscreen
+   keeps its density; a narrow phone gets real 44px targets. */
+@media (pointer: coarse) {
+  .iconbtn { width: 44px; height: 44px; }
+  .column__handle { width: 44px; height: 44px; }
+  .ghostbtn { min-height: 44px; padding: 8px 14px; }
+  .btn { min-height: 44px; }
+  .column__title { min-height: 44px; }
+  .card { min-height: 44px; }
+  .column__add { min-height: 44px; }
+  .column__blank-cta { min-height: 44px; }
+  .toast__x { width: 44px; height: 44px; }
+  .addlist { min-height: 48px; }
+  .cardmenu__trigger { width: 36px; height: 36px; opacity: 1; }
+  .card__grab { display: none; }
+  .column__delete { opacity: 1; }
+  input, textarea, select { min-height: 44px; font-size: var(--t-lg); }
+  .filterbar__toggle { min-height: 44px; }
+  .lanedock__item { min-height: 44px; }
+}
+
+@media (max-width: 980px) {
+  .dash__hero { flex-direction: column; align-items: flex-start; gap: 22px; }
+  .dash__stats { padding-bottom: 0; }
+}
+
+@media (max-width: 760px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 9px 12px;
+    padding-top: max(9px, env(safe-area-inset-top, 0px));
+  }
+  .topbar__left { flex: 1 1 100%; }
+  .topbar__mark { display: none; }
+  .topbar__right { flex: 1 1 100%; flex-wrap: wrap; gap: 6px; }
+  .topbar__actions { margin-left: auto; }
+  .btn-label { display: none; }
+  .topbar__action { width: 38px; height: 38px; padding: 0; justify-content: center; }
+  .topbar__action--export { display: none; }
+  .presence__label { display: none; }
+  .avmenu__name { display: none; }
+  .avmenu__trigger { padding: 4px; gap: 4px; }
+  .avmenu__trigger > .icon { display: none; }
+
+  .filterbar { flex-wrap: wrap; gap: 8px; padding: 8px 12px; }
+  .filterbar__search { max-width: none; flex: 1 1 auto; min-width: 0; }
+  .filterbar__kbd { display: none; }
+  .filterbar__toggle { display: inline-flex; }
+  .filterbar__filters { display: none; flex: 1 1 100%; margin-left: 0; gap: 9px; padding-top: 2px; }
+  .filterbar--open .filterbar__filters { display: flex; }
+  .filterbar__group { flex-wrap: wrap; }
+  .filterbar__actions { margin-left: auto; }
+
+  .board { padding: 12px 12px 20px; gap: 12px; scroll-padding: 12px; }
+  .column { width: min(292px, 84vw); }
+  .cardmenu__trigger { opacity: 0.6; }
+
+  /* The dock is the bottom-most row of the board shell, so the compositor can
+     keep the board scroller independent of it. */
+  .board-shell { padding-bottom: 0; }
+  .lanedock { padding-bottom: calc(8px + env(safe-area-inset-bottom, 0px)); }
+
+  .sheet,
+  .sheet--narrow {
+    top: auto;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    max-height: min(92dvh, 860px);
+    border-top: 1px solid var(--line);
+    border-left: none;
+    border-radius: 20px 20px 0 0;
+    /* The sheet starts mid-screen, so the notch inset does not apply here. */
+    padding-top: 0;
+    animation: sheet-up var(--t-slow) var(--ease);
+  }
+  .sheet__handle {
+    display: block;
+    width: 40px;
+    height: 4px;
+    margin: 8px auto 2px;
+    border-radius: var(--r-pill);
+    background: var(--line-strong);
+  }
+  .sheet__head { padding-top: 8px; }
+  .sheet__body { padding: 16px 16px calc(20px + env(safe-area-inset-bottom, 0px)); }
+  .meta { grid-template-columns: 70px minmax(0, 1fr); }
+
+  .settings { padding: 20px 14px 72px; }
+  .settings__layout { grid-template-columns: 1fr; gap: 20px; }
+  .settings__nav {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    flex-direction: row;
+    gap: 4px;
+    padding: 8px 0;
+    overflow-x: auto;
+    background: linear-gradient(var(--bg) 72%, transparent);
+    scrollbar-width: none;
+  }
+  .settings__nav::-webkit-scrollbar { display: none; }
+  .settings__nav a { flex-shrink: 0; border: 1px solid var(--line); background: var(--surface-1); font-size: var(--t-xs); }
   .settings__avatar { flex-direction: column; align-items: flex-start; }
   .settings__avatarurl { flex-direction: column; }
   .settings__actions { justify-content: stretch; }
   .settings__actions .btn { width: 100%; }
+
+  .dash { padding: 20px 16px 64px; }
+  .dash__top { margin-bottom: 30px; }
+  .dash__hero h1 { font-size: clamp(30px, 10vw, 42px); }
+  .dash__stats > div { padding: 0 16px; }
+  .dash__stats dd { font-size: 26px; }
+  .dash__new { flex-wrap: wrap; padding: 10px; border-radius: var(--r-3); gap: 8px; }
+  .dash__new-icon { display: none; }
+  .dash__new input { flex: 1 1 100%; padding: 2px 6px; }
+  .dash__new .btn { width: 100%; }
+  .dash__toolbar { flex-wrap: wrap; gap: 10px; }
+  .dash__search { width: 100%; }
+  .dash__grid { grid-template-columns: 1fr; }
+  .boardcard { min-height: 180px; }
+
+  .dash__foot { margin-top: 40px; }
+}
+
+@media (max-width: 460px) {
+  .dash__stats { width: 100%; }
+  .dash__stats > div { flex: 1; padding: 0 12px; }
+  .dash__stats > div:first-child { padding-left: 0; }
+  .boardcard__go { display: none; }
+  .boardcard__foot { padding-right: 0; }
+  .auth__card { width: calc(100% - 24px); padding: 24px 20px; border-radius: var(--r-3); }
+}
+
+@keyframes sheet-up {
+  from { opacity: 0; transform: translateY(30px); }
+}
+
+/* These come last so a narrow viewport cannot shrink a touch target back below
+   the 44px floor set by the coarse-pointer rules above. */
+@media (pointer: coarse) {
+  .cardmenu__trigger { width: 44px; height: 44px; }
+  .avmenu__trigger { min-height: 44px; min-width: 44px; padding: 6px; }
+  .topbar__action { width: 44px; height: 44px; }
+  .topbar__title-button { min-height: 44px; }
+  .filterbar__input { min-height: 44px; }
+  /* Leave room for the always-visible 44px card menu. */
+  .card__labels { padding-right: 40px; }
+  .card__title { padding-right: 32px; }
 }
 
 /* ---------------------------------------------------------- reduced motion */
@@ -1878,14 +2402,10 @@ label input, label textarea { margin-top: 5px; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
-    /* Required alongside the staggered entrances: they use fill-mode backwards,
-       so without collapsing the delay those elements would sit at opacity 0 for
-       up to 244ms even with the animation itself effectively disabled. */
     animation-delay: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  /* Keep the one animation that communicates ongoing work legible when slowed. */
   .boot-ring { animation-duration: 2.4s !important; animation-iteration-count: infinite !important; }
 }

@@ -128,6 +128,14 @@ const report = await page.evaluate(() => {
       const cb = document.querySelector('.column__body');
       return cb ? getComputedStyle(cb).overflowY : null;
     })(),
+    columnBodyOverflowX: (() => {
+      const cb = document.querySelector('.column__body');
+      return cb ? getComputedStyle(cb).overflowX : null;
+    })(),
+    columnBodyTouchAction: (() => {
+      const cb = document.querySelector('.column__body');
+      return cb ? getComputedStyle(cb).touchAction : null;
+    })(),
     tooSmallTargets: small
   };
 });
@@ -208,7 +216,8 @@ if (device.hasTouch) {
   await swipe(swipeFrom.x, swipeFrom.y, -240, 0);
   const s1 = await page.evaluate(scrollState);
   const hashAfterFlick = await page.evaluate('location.hash');
-  log(`SWIPE on a card across the board -> board panned? ${s1.left !== s0.left ? `YES (${Math.round(s0.left)} -> ${Math.round(s1.left)} of ${Math.round(s1.max)})` : 'NO  <-- cannot pan from a card'}`);
+  log(`SWIPE on a card across the board -> board panned? ${s1.left !== s0.left ? `YES (${Math.round(s0.left)} -> ${Math.round(s1.left)} of ${Math.round(s1.max)})` : `NO  <-- cannot pan from a card (${Math.round(s0.left)} -> ${Math.round(s1.left)} of ${Math.round(s1.max)})`}`);
+  log(`  sheet opened by the swipe? ${(await page.evaluate(`Boolean(document.querySelector('.sheet'))`)) ? 'YES <-- click leaked' : 'no'}`);
   log(`  still on the board? ${hashAfterFlick === hashStart ? 'YES' : `NO  <-- history nav (${hashStart} -> ${hashAfterFlick})`}`);
   const navByGesture = ((await page.evaluate('window.__nav')) || []).filter(
     (n) => ['hashchange', 'popstate', 'pushState', 'replaceState'].includes(n.how)
@@ -281,7 +290,7 @@ if (device.hasTouch) {
     log(`  col1 before: ${JSON.stringify(before)}`);
     log(`  col1 after:  ${JSON.stringify(after)}`);
     await page.screenshot({ path: `${OUT}/${tag}-5-after-drag.png` });
-    if (sheetOpen) { await page.click('.scrim'); await new Promise((r) => setTimeout(r, 450)); }
+    if (sheetOpen) { await page.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 450)); }
   }
 
   // --- 3. a single tap must open the card
@@ -291,7 +300,7 @@ if (device.hasTouch) {
     const opened = await page.evaluate(`Boolean(document.querySelector('.sheet'))`);
     log(`TAP a card -> sheet opens? ${opened ? 'YES' : 'NO  <-- cards unreachable on touch'}`);
     await page.screenshot({ path: `${OUT}/${tag}-4-card-sheet.png` });
-    if (opened) { await page.click('.scrim'); await new Promise((r) => setTimeout(r, 450)); }
+    if (opened) { await page.keyboard.press('Escape'); await new Promise((r) => setTimeout(r, 450)); }
   }
 
 }
@@ -302,7 +311,7 @@ if (!survived) { log('(lost the board before the panel views — skipping)'); aw
 await page.click('[data-testid="open-people"]');
 await new Promise((r) => setTimeout(r, 600));
 await page.screenshot({ path: `${OUT}/${tag}-6-people.png` });
-await page.click('.scrim');
+await page.keyboard.press('Escape');
 await new Promise((r) => setTimeout(r, 400));
 await page.click('[data-testid="open-activity"]');
 await new Promise((r) => setTimeout(r, 600));

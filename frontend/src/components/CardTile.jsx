@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import Avatar from './Avatar.jsx';
@@ -34,7 +35,82 @@ function dueTone(dueDate) {
   return null;
 }
 
-export default function CardTile({ card, people, onOpen, disabled, index = 0 }) {
+function CardMenu({ card, lists, onOpen, onMove }) {
+  const [open, setOpen] = useState(false);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    if (!open) return undefined;
+    const onPointerDown = (e) => {
+      if (rootRef.current && !rootRef.current.contains(e.target)) setOpen(false);
+    };
+    const onKeyDown = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('pointerdown', onPointerDown);
+    document.addEventListener('keydown', onKeyDown);
+    return () => {
+      document.removeEventListener('pointerdown', onPointerDown);
+      document.removeEventListener('keydown', onKeyDown);
+    };
+  }, [open]);
+
+  const otherLists = lists.filter((l) => l.id !== card.listId);
+
+  return (
+    <div
+      className="cardmenu"
+      ref={rootRef}
+      onPointerDown={(e) => e.stopPropagation()}
+      onClick={(e) => e.stopPropagation()}
+    >
+      <button
+        type="button"
+        className="cardmenu__trigger"
+        aria-label="Card actions"
+        aria-haspopup="menu"
+        aria-expanded={open}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === ' ') e.stopPropagation();
+        }}
+        onClick={() => setOpen((v) => !v)}
+      >
+        <Icon name="more" size={15} />
+      </button>
+
+      {open && (
+        <div className="cardmenu__panel" role="menu">
+          <button
+            type="button"
+            role="menuitem"
+            className="cardmenu__item"
+            onClick={() => {
+              setOpen(false);
+              onOpen(card);
+            }}
+          >
+            <Icon name="arrowUpRight" size={13} /> Open card
+          </button>
+          {otherLists.length > 0 && <p className="cardmenu__label">Move to</p>}
+          {otherLists.map((list) => (
+            <button
+              key={list.id}
+              type="button"
+              role="menuitem"
+              className="cardmenu__item"
+              onClick={() => {
+                setOpen(false);
+                onMove?.(card.id, list.id);
+              }}
+            >
+              <Icon name="move" size={13} /> {list.title}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export default function CardTile({ card, lists = [], people, onOpen, onMove, disabled, index = 0 }) {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: card.id,
     data: { type: 'card', card },
@@ -81,6 +157,14 @@ export default function CardTile({ card, people, onOpen, disabled, index = 0 }) 
       tabIndex={0}
       aria-label={`${card.title}. Open card`}
     >
+      <span className="card__grab" aria-hidden="true">
+        <Icon name="gripVertical" size={13} />
+      </span>
+
+      {!disabled && (
+        <CardMenu card={card} lists={lists} onOpen={onOpen} onMove={onMove} />
+      )}
+
       {card.labels.length > 0 && (
         <div className="card__labels">
           {card.labels.map((name) => (
@@ -93,6 +177,7 @@ export default function CardTile({ card, people, onOpen, disabled, index = 0 }) 
 
       {card.description && <p className="card__excerpt">{card.description.slice(0, 90)}</p>}
 
+      {(taskCount > 0 || card.dueDate || editors.length > 0 || assignee) && (
       <div className="card__foot">
         <div className="card__foot-left">
           {taskCount > 0 && (
@@ -135,8 +220,12 @@ export default function CardTile({ card, people, onOpen, disabled, index = 0 }) 
               size={22}
             />
           )}
+          <span className="card__open" aria-hidden="true">
+            <Icon name="chevron" size={13} />
+          </span>
         </div>
       </div>
+      )}
     </article>
   );
 }

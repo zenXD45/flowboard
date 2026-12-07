@@ -196,8 +196,16 @@ async function main() {
   await openBoard(boardId);
   await shot('03-board');
 
+  // --- card quick-menu --------------------------------------------------
+  await page.hover('.card');
+  await page.click('.cardmenu__trigger');
+  await settle(350);
+  await shot('03b-card-menu');
+  await page.keyboard.press('Escape');
+  await settle(200);
+
   // --- card panel -------------------------------------------------------
-  await page.evaluate(() => document.querySelector('.card').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+  await page.evaluate(() => document.querySelector('.card').click());
   await page.waitForSelector('.sheet__body', { timeout: 10000 });
   await settle();
   await shot('04-card-panel');
@@ -225,7 +233,7 @@ async function main() {
   await shot('08-board-light');
 
   // --- light card panel -------------------------------------------------
-  await page.evaluate(() => document.querySelector('.card').dispatchEvent(new MouseEvent('dblclick', { bubbles: true })));
+  await page.evaluate(() => document.querySelector('.card').click());
   await page.waitForSelector('.sheet__body', { timeout: 10000 });
   await settle();
   await shot('11-card-panel-light');
@@ -235,6 +243,29 @@ async function main() {
   await page.setViewport({ width: 414, height: 896, deviceScaleFactor: 2 });
   await openBoard(boardId);
   await shot('09-board-mobile');
+
+  await page.click('.card');
+  await page.waitForSelector('.sheet__body', { timeout: 10000 });
+  await settle();
+  await shot('13-card-mobile');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('.scrim'), { timeout: 5000 });
+
+  await page.goto(`${BASE}/#/settings`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.settings', { timeout: 20000 });
+  await settle();
+  await shot('14-settings-mobile');
+
+  await page.setViewport({ width: 1440, height: 900, deviceScaleFactor: 2 });
+  await page.goto(`${BASE}/#/settings`, { waitUntil: 'domcontentloaded' });
+  await page.waitForSelector('.settings', { timeout: 20000 });
+  await settle();
+  await shot('15-settings');
+
+  await page.emulateMediaFeatures([{ name: 'prefers-color-scheme', value: 'light' }]);
+  await page.setViewport({ width: 414, height: 896, deviceScaleFactor: 2 });
+  await openBoard(boardId);
+  await shot('16-board-mobile-light');
 
   await page.goto(`${BASE}/#/`, { waitUntil: 'domcontentloaded' });
   await page.waitForSelector('.dash__new', { timeout: 20000 });

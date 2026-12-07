@@ -25,6 +25,7 @@ export function publicMember(board) {
   return {
     id: String(board._id),
     title: board.title,
+    description: board.description || '',
     ownerId: String(board.ownerId),
     visibility: board.visibility,
     members: (board.members || []).map((m) => ({
